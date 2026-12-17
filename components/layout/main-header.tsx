@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -38,7 +39,7 @@ function ProfileDropdown() {
     .toUpperCase();
 
   return (
-    <DropdownMenu>
+     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Open profile menu"
         className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 transition-colors outline-none hover:bg-muted"
@@ -48,34 +49,47 @@ function ProfileDropdown() {
             {initials}
           </AvatarFallback>
         </Avatar>
+
         <span className="hidden max-w-28 truncate text-sm font-medium md:inline">
           {user.name}
         </span>
-        <ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
+
+        <ChevronDown
+          aria-hidden="true"
+          className="size-3.5 text-muted-foreground"
+        />
       </DropdownMenuTrigger>
+
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="text-foreground">
-          {user.name}
-          <span className="block font-normal capitalize text-muted-foreground">
-            {user.role}
-          </span>
-        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="text-foreground">
+            {user.name}
+            <span className="block font-normal capitalize text-muted-foreground">
+              {user.role}
+            </span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          render={<Link href="/profile" />}
-          className="gap-2"
-        >
-          <User aria-hidden="true" />
-          Profile
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          variant="destructive"
-          onClick={signOut}
-          className="gap-2"
-        >
-          <LogOut aria-hidden="true" />
-          Log out
-        </DropdownMenuItem>
+
+        <DropdownMenuGroup>
+          <DropdownMenuItem
+            render={<Link href="/profile" />}
+            className="gap-2"
+          >
+            <User aria-hidden="true" />
+            Profile
+          </DropdownMenuItem>
+
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={signOut}
+            className="gap-2"
+          >
+            <LogOut aria-hidden="true" />
+            Log out
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -69,6 +69,7 @@ const PASSWORD_RULES: { id: string; label: string; test: (value: string) => bool
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2 MB
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+console.log("API BASE URL:", API_BASE_URL);
 
 function validate(values: {
   name: string;
@@ -169,6 +170,10 @@ export function RegisterForm({ googleEnabled = false }: { googleEnabled?: boolea
         `${API_BASE_URL}/api/v1/upload/profile`,
         { method: "POST", body: formData },
       );
+      console.log(
+  "Upload endpoint:",
+  `${API_BASE_URL}/api/v1/upload/profile`
+);
       const payload = (await response.json().catch(() => null)) as {
         success?: boolean;
         url?: string;

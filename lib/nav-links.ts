@@ -1,3 +1,4 @@
+import { dashboardRoot } from "@/lib/dashboard-nav";
 import type { AuthUser, NavLink } from "@/lib/types";
 
 /**
@@ -12,7 +13,7 @@ export function getNavLinks(user: AuthUser | null): NavLink[] {
   ];
 
   if (user) {
-    return [...base, { label: "Dashboard", href: `/dashboard/${user.role}` }];
+    return [...base, { label: "Dashboard", href: dashboardRoot(user.role) }];
   }
 
   return [

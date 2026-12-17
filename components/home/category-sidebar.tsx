@@ -13,12 +13,12 @@ import { categories } from "@/lib/data/categories";
 export function CategorySidebar() {
   return (
     <>
-      {/* Mobile / tablet: horizontal category strip */}
+       {/* Mobile / tablet: horizontal category strip  */}
       <div
         aria-label="Grocery categories"
         className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
       >
-        {categories.map((category) => {
+        {categories.map(category => {
           const Icon = category.icon;
           return (
             <Link
@@ -29,8 +29,8 @@ export function CategorySidebar() {
               <Icon aria-hidden="true" className="size-4 text-primary" />
               {category.name}
             </Link>
-          );
-        })}
+          );})
+        }
         <Link
           href="/shop"
           className="flex shrink-0 items-center gap-1 rounded-full border border-dashed border-border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors hover:border-primary hover:text-primary"
@@ -39,6 +39,7 @@ export function CategorySidebar() {
           <ChevronRight aria-hidden="true" className="size-3.5" />
         </Link>
       </div>
+      
 
       {/* Desktop: sidebar card */}
       <aside

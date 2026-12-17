@@ -8,7 +8,21 @@ const db = client.db("green_basket");
 export const auth = betterAuth({
 
    emailAndPassword: { 
-    enabled: true, 
+    enabled: true,
+    // GreenBasket requires at least 6 characters (matches the
+    // password rules shown on the Register page).
+    minPasswordLength: 6,
+  },
+
+    user: {
+    additionalFields: {
+      role: {
+        type: ["normal-user", "store-manager"],
+        required: false,
+        defaultValue: "normal-user",
+        input: true,
+      },
+    },
   },
   
    socialProviders: {
@@ -20,4 +34,23 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
   }),
+  /**
+   * Server-side role validation: never trust the role sent by the
+   * client. Anything outside the allowed enum falls back to the
+   * default role, so a self-registered user can never become admin.
+   */
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          const allowedRoles = ["normal-user", "store-manager"];
+          const role =
+            typeof user.role === "string" && allowedRoles.includes(user.role)
+              ? user.role
+              : "normal-user";
+          return { data: { ...user, role } };
+        },
+      },
+    },
+  },
 });

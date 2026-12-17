@@ -5,31 +5,55 @@ import {
   useCallback,
   useContext,
   useMemo,
-  useState,
   type ReactNode,
 } from "react";
 
-import type { AuthUser } from "@/lib/types";
+import { authClient } from "@/lib/auth.client";
+import type { AuthUser, UserRole } from "@/lib/types";
 
 interface AuthContextValue {
   user: AuthUser | null;
-  setUser: (user: AuthUser | null) => void;
-  signOut: () => void;
+  signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/** Maps a Better Auth session user onto the navbar's AuthUser shape. */
+function toAuthUser(
+  sessionUser:
+    | { name?: string | null; email?: string | null; role?: string | null }
+    | null
+    | undefined,
+): AuthUser | null {
+  if (!sessionUser?.name) return null;
+
+  const role: UserRole =
+    sessionUser.role === "store-manager" || sessionUser.role === "admin"
+      ? sessionUser.role
+      : "normal-user";
+
+  return {
+    name: sessionUser.name,
+    email: sessionUser.email ?? undefined,
+    role,
+  };
+}
+
 /**
- * Minimal auth state placeholder so the navbar can render its
- * before-login / after-login variants. Wire Better Auth into this
- * provider later — no authentication logic lives here yet.
+ * Bridges the Better Auth session (lib/auth.client.ts) into the navbar.
+ * The navbar switches between its before-login / after-login variants
+ * based on this state.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const { data } = authClient.useSession();
 
-  const signOut = useCallback(() => setUser(null), []);
+  const user = toAuthUser(data?.user);
 
-  const value = useMemo(() => ({ user, setUser, signOut }), [user, signOut]);
+  const signOut = useCallback(async () => {
+    await authClient.signOut();
+  }, []);
+
+  const value = useMemo(() => ({ user, signOut }), [user, signOut]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

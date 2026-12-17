@@ -2,16 +2,24 @@ import { notFound } from "next/navigation";
 
 import { PagePlaceholder } from "@/components/shared/page-placeholder";
 
-const ROLES = ["admin", "manager", "customer"] as const;
+/** Must match the role values defined in lib/auth.ts / lib/types.ts. */
+const ROLES = ["admin", "normal-user", "store-manager"] as const;
 
 export function generateStaticParams() {
   return ROLES.map((role) => ({ role }));
 }
 
+const LABELS: Record<(typeof ROLES)[number], string> = {
+  admin: "Admin",
+  "normal-user": "Normal User",
+  "store-manager": "Store Manager",
+};
+
 const DESCRIPTIONS: Record<(typeof ROLES)[number], string> = {
   admin: "Platform overview, managers, stores, categories, transactions and analytics.",
-  manager: "Store overview, product management, inventory and order handling.",
-  customer: "Order overview, cart, checkout, order history and profile.",
+  "normal-user": "Order overview, cart, checkout, order history and profile.",
+  "store-manager":
+    "Store overview, product management, inventory and order handling.",
 };
 
 export default async function DashboardPage(
@@ -27,7 +35,7 @@ export default async function DashboardPage(
 
   return (
     <PagePlaceholder
-      title={`${validRole.charAt(0).toUpperCase()}${validRole.slice(1)} Dashboard`}
+      title={`${LABELS[validRole]} Dashboard`}
       description={DESCRIPTIONS[validRole]}
     />
   );

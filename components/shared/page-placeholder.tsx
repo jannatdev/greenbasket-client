@@ -14,7 +14,7 @@ interface PagePlaceholderProps {
  */
 export function PagePlaceholder({ title, description }: PagePlaceholderProps) {
   return (
-    <section className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-4 px-4 py-24 text-center">
+    <section className="mx-auto flex w-full max-w-300 flex-col items-center gap-4 px-4 py-24 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Leaf aria-hidden="true" className="size-6" />
       </span>

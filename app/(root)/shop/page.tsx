@@ -1,0 +1,49 @@
+import { Suspense } from "react";
+
+import { ProductCardSkeleton } from "@/components/shop/product-card";
+import { ShopBrowser } from "@/components/shop/shop-browser";
+
+/** Static shell shown while the search params stream in. */
+function ShopFallback() {
+  return (
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <ProductCardSkeleton key={index} />
+      ))}
+    </div>
+  );
+}
+
+/** Awaits `?category=…`, then hands the slug to the client-side shop. */
+async function ShopLoader({
+  searchParams,
+}: {
+  searchParams: PageProps<"/shop">["searchParams"];
+}) {
+  const query = await searchParams;
+  const raw = query?.category;
+  const category = typeof raw === "string" && raw ? raw : undefined;
+
+  return <ShopBrowser initialCategory={category} />;
+}
+
+/** `/shop` — browsable product grid with category filters and pagination. */
+export default function ShopPage(props: PageProps<"/shop">) {
+  return (
+    <section className="mx-auto w-full max-w-[1200px] px-4 py-8">
+      <header className="mb-6 flex flex-col gap-2">
+        <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
+          Shop
+        </h1>
+        <p className="text-sm text-muted-foreground sm:text-base">
+          Fresh groceries from local stores — filter by category and browse at
+          your own pace.
+        </p>
+      </header>
+
+      <Suspense fallback={<ShopFallback />}>
+        <ShopLoader searchParams={props.searchParams} />
+      </Suspense>
+    </section>
+  );
+}

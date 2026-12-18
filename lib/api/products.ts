@@ -60,6 +60,29 @@ export async function createProduct(input: ProductInput): Promise<Product> {
 }
 
 /**
+ * GET /api/v1/products/:id — fetches one product by its id.
+ * Throws `ProductApiError` when the product cannot be loaded.
+ */
+export async function fetchProduct(id: string): Promise<Product> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/products/${encodeURIComponent(id)}`,
+  );
+
+  const payload = (await response.json().catch(() => null)) as
+    | (ApiErrorPayload & { product?: Product })
+    | null;
+
+  if (!response.ok || !payload?.product) {
+    throw new ProductApiError(
+      payload?.message ?? "The product could not be loaded.",
+      response.status,
+    );
+  }
+
+  return payload.product;
+}
+
+/**
  * GET /api/v1/products — fetches products, newest first.
  * Optional category slug and name search filters.
  */

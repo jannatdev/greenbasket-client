@@ -98,7 +98,7 @@ export function HeroSlider() {
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/45 to-transparent"
+            className="absolute inset-0 bg-linear-to-r from-background/90 via-background/45 to-transparent"
           />
 
           <div className="relative z-10 flex h-full items-center px-6 py-10 sm:px-10 lg:px-12">

@@ -38,17 +38,24 @@ interface Crumb {
 }
 
 /**
- * Breadcrumb trail for the current dashboard page. Unknown segments fall
- * back to a prettified label so deep links still render correctly.
+ * Breadcrumb trail for the current dashboard page. Always starts with a
+ * "Home" link back to the public site; unknown segments fall back to a
+ * prettified label so deep links still render correctly.
  */
 function useCrumbs(nav: DashboardNav): Crumb[] {
   const pathname = usePathname();
 
+  /** Leading crumb — returns the user to the public home page. */
+  const homeCrumb: Crumb = { label: "Home", href: "/" };
+
   if (pathname === nav.rootHref) {
-    return [{ label: "Overview" }];
+    return [homeCrumb, { label: "Overview" }];
   }
 
-  const crumbs: Crumb[] = [{ label: "Dashboard", href: nav.rootHref }];
+  const crumbs: Crumb[] = [
+    homeCrumb,
+    { label: "Dashboard", href: nav.rootHref },
+  ];
   const suffix = pathname.slice(nav.rootHref.length).split("/").filter(Boolean);
 
   suffix.forEach((segment, index) => {

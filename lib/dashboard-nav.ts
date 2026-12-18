@@ -82,6 +82,7 @@ const MANAGER_NAV: DashboardNavItem[] = [
     exact: true,
   },
   { label: "My Store", href: "/dashboard/store-manager/store", icon: Store },
+  { label: "Products", href: "/dashboard/store-manager/products", icon: Package },
   {
     label: "Add Product",
     href: "/dashboard/store-manager/products/add",

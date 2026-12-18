@@ -62,12 +62,17 @@ export interface Store {
 }
 
 
+/**
+ * Product as serialized by the Express API (`GET /api/v1/products`).
+ * Ids and dates arrive as JSON strings on the client.
+ */
 export interface Product {
-  _id: ObjectId;
-  storeId: ObjectId;
+  _id: string;
+  storeId?: string;
   name: string;
   slug: string;
-  categoryId: ObjectId;
+  /** Category slug, e.g. "fruits" (see `lib/data/categories.ts`). */
+  category: string;
   description: string;
   image: string;
   unit: string;
@@ -75,6 +80,6 @@ export interface Product {
   discountPrice?: number;
   stock: number;
   isAvailable: boolean;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }

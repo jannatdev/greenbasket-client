@@ -3,7 +3,7 @@
 import { ProductForm } from "@/components/dashboard/product-form";
 import { PageHeader } from "@/components/dashboard/page-header";
 
-/** UI-only product creation page for store managers. */
+/** Product creation page for store managers — saves via POST /api/v1/products. */
 export default function AddProductPage() {
   return (
     <div className="flex flex-col gap-6">

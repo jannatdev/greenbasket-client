@@ -112,7 +112,7 @@ export function RegisterForm({ googleEnabled = false }: { googleEnabled?: boolea
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Profile photo state (preview → upload → ImgBB URL).
+  // Profile photo state (preview → upload → hosted URL).
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);

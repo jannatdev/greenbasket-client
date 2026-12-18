@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth.client";
+import { loginUrlFor, readRedirectParam } from "@/lib/auth-redirect";
 import { toast } from "@/components/ui/toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -241,7 +242,9 @@ export function RegisterForm({ googleEnabled = false }: { googleEnabled?: boolea
         title: "Account created",
         description: "Welcome to GreenBasket! Log in to continue.",
       });
-      router.push("/login");
+      // Keep the original destination (e.g. a product page) across login.
+      const redirect = readRedirectParam();
+      router.push(redirect ? loginUrlFor(redirect) : "/login");
     } catch (error) {
       toast.add({
         type: "error",

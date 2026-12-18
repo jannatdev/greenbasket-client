@@ -105,9 +105,11 @@ function CartButton() {
       className="relative flex size-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted"
     >
       <ShoppingCart aria-hidden="true" className="size-5" />
-      <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-4 font-semibold text-primary-foreground">
-        {count}
-      </span>
+      {count > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-4 font-semibold text-primary-foreground">
+          {count}
+        </span>
+      )}
     </Link>
   );
 }

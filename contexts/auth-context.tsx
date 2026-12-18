@@ -13,6 +13,8 @@ import type { AuthUser, UserRole } from "@/lib/types";
 
 interface AuthContextValue {
   user: AuthUser | null;
+  /** True while the session request is still in flight. */
+  isPending: boolean;
   signOut: () => Promise<void>;
 }
 
@@ -45,7 +47,7 @@ function toAuthUser(
  * based on this state.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { data } = authClient.useSession();
+  const { data, isPending } = authClient.useSession();
 
   const user = toAuthUser(data?.user);
 
@@ -53,7 +55,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await authClient.signOut();
   }, []);
 
-  const value = useMemo(() => ({ user, signOut }), [user, signOut]);
+  const value = useMemo(
+    () => ({ user, isPending, signOut }),
+    [user, isPending, signOut],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

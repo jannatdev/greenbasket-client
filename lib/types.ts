@@ -23,6 +23,9 @@ export interface CartItem {
   name: string;
   price: number;
   quantity: number;
+  /** Display data carried with the item so cart rows never need a refetch. */
+  image?: string;
+  unit?: string;
 }
 
 export interface Category {
@@ -61,6 +64,19 @@ export interface Store {
   createdAt: Date;
 }
 
+/**
+ * Store summary embedded in a product response by
+ * `GET /api/v1/products/:id` when the product is linked to a store.
+ */
+export interface ProductStore {
+  _id: string;
+  storeName: string;
+  description?: string;
+  address?: string;
+  image?: string;
+  isActive?: boolean;
+}
+
 
 /**
  * Product as serialized by the Express API (`GET /api/v1/products`).
@@ -69,6 +85,8 @@ export interface Store {
 export interface Product {
   _id: string;
   storeId?: string;
+  /** Present when the product is linked to a store (see `ProductStore`). */
+  store?: ProductStore;
   name: string;
   slug: string;
   /** Category slug, e.g. "fruits" (see `lib/data/categories.ts`). */

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 
 import { authClient } from "@/lib/auth.client";
+import { readRedirectParam } from "@/lib/auth-redirect";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import {
@@ -79,7 +80,8 @@ export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }
         title: "Welcome back!",
         description: "You are now signed in.",
       });
-      router.push("/");
+      // Return to the page that triggered the login (e.g. a product page).
+      router.push(readRedirectParam() ?? "/");
     } catch (error) {
       toast.add({
         type: "error",
@@ -108,7 +110,7 @@ export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }
     try {
       const { data, error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: readRedirectParam() ?? "/",
       });
 
       if (error) {
@@ -256,6 +258,13 @@ export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }
           Don&apos;t have an account?{" "}
           <Link
             href="/register"
+            onClick={(event) => {
+              // Keep the post-auth redirect when moving between auth pages.
+              const redirect = readRedirectParam();
+              if (!redirect) return;
+              event.preventDefault();
+              router.push(`/register?redirect=${encodeURIComponent(redirect)}`);
+            }}
             className="font-medium text-primary hover:underline"
           >
             Register

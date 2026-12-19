@@ -74,16 +74,42 @@ const parsePayload = async (
     | null;
 
 /**
+ * Wraps a network-level failure (API not running, wrong host, blocked by
+ * the browser's CORS policy…) with an actionable message instead of a
+ * bare "Failed to fetch" when the order step cannot even be reached.
+ */
+const networkError = (path: string, caught: unknown): OrderApiError => {
+  const detail =
+    caught instanceof Error && caught.message
+      ? caught.message
+      : "network error";
+  return new OrderApiError(
+    `Could not reach the GreenBasket API at ${API_BASE_URL}${path} (${detail}). ` +
+      "Start the backend with `npm run dev` inside greenbasket-server, then retry.",
+    0,
+  );
+};
+
+/** Performs a POST request, converting transport failures into OrderApiError. */
+const postJson = async (path: string, body: unknown): Promise<Response> => {
+  try {
+    return await fetch(`${API_BASE_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (caught) {
+    throw networkError(path, caught);
+  }
+};
+
+/**
  * POST /api/v1/orders - places the order with an initial `unpaid`
  * payment status and returns it (including the backend-calculated
  * totals) so the Stripe session can be created for that order id.
  */
 export async function createOrder(input: CreateOrderInput): Promise<Order> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/orders`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-  });
+  const response = await postJson("/api/v1/orders", input);
 
   const payload = await parsePayload(response);
   if (!response.ok || !payload?.order) {
@@ -101,9 +127,13 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
  * Throws `OrderApiError` when the order cannot be loaded.
  */
 export async function fetchOrder(id: string): Promise<Order> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/v1/orders/${encodeURIComponent(id)}`,
-  );
+  const path = `/api/v1/orders/${encodeURIComponent(id)}`;
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`);
+  } catch (caught) {
+    throw networkError(path, caught);
+  }
 
   const payload = await parsePayload(response);
   if (!response.ok || !payload?.order) {

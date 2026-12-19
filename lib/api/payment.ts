@@ -73,31 +73,56 @@ const postJson = async (path: string, body: unknown): Promise<Response> => {
   }
 };
 
+/** Milliseconds to wait before retrying a transport-level failure. */
+const RETRY_DELAY_MS = 800;
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
 /**
  * POST /api/v1/payment/create-checkout-session - asks the backend to
  * create the Stripe Checkout Session for an already-created order.
  * The amount is recalculated on the server; the browser only sends
  * `{ orderId }`.
+ *
+ * A transport failure (backend restarting, brief network hiccup) is
+ * retried once: the server creates sessions under an idempotency key,
+ * so the retry returns the same session instead of charging twice.
  */
 export async function createCheckoutSession(
   orderId: string,
 ): Promise<CheckoutSessionData> {
-  const response = await postJson("/api/v1/payment/create-checkout-session", {
-    orderId,
-  });
+  const request = async (): Promise<CheckoutSessionData> => {
+    const response = await postJson("/api/v1/payment/create-checkout-session", {
+      orderId,
+    });
 
-  const payload = (await response.json().catch(() => null)) as
-    | (ApiErrorPayload & { data?: CheckoutSessionData })
-    | null;
+    const payload = (await response.json().catch(() => null)) as
+      | (ApiErrorPayload & { data?: CheckoutSessionData })
+      | null;
 
-  if (!response.ok || !payload?.data?.checkoutUrl) {
-    throw new PaymentApiError(
-      payload?.message ?? "The payment session could not be started.",
-      response.status,
-    );
+    if (!response.ok || !payload?.data?.checkoutUrl) {
+      throw new PaymentApiError(
+        payload?.message ?? "The payment session could not be started.",
+        response.status,
+      );
+    }
+
+    return payload.data;
+  };
+
+  try {
+    return await request();
+  } catch (caught) {
+    // Only transport failures (status 0) are retried - HTTP errors are
+    // real rejections (409 already paid, 502 Stripe declined…) and
+    // repeating them would just fail the same way.
+    if (caught instanceof PaymentApiError && caught.status === 0) {
+      await sleep(RETRY_DELAY_MS);
+      return request();
+    }
+    throw caught;
   }
-
-  return payload.data;
 }
 
 /**
@@ -117,6 +142,47 @@ export async function checkoutVerify(
   if (!response.ok || !payload?.data) {
     throw new PaymentApiError(
       payload?.message ?? "Payment verification failed.",
+      response.status,
+    );
+  }
+
+  return payload.data;
+}
+
+/** One payment record as returned by GET /api/v1/payment. */
+export interface PaymentRecord {
+  id: string;
+  orderId: string;
+  amount: number;
+  currency: string;
+  status: "paid" | "pending" | "failed" | "cancelled";
+  method: "stripe" | "cod";
+  /** Stripe PaymentIntent id - the public transaction id. */
+  transactionId: string | null;
+  /** ISO date the payment record was written. */
+  createdAt: string;
+}
+
+/**
+ * GET /api/v1/payment - payment records, newest first. Feeds the admin
+ * Transactions page (written by Stripe checkout verification/webhooks).
+ */
+export async function fetchPayments(): Promise<PaymentRecord[]> {
+  const path = "/api/v1/payment";
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { cache: "no-store" });
+  } catch (caught) {
+    throw networkError(path, caught);
+  }
+
+  const payload = (await response.json().catch(() => null)) as
+    | (ApiErrorPayload & { data?: PaymentRecord[] })
+    | null;
+
+  if (!response.ok || !payload?.data) {
+    throw new PaymentApiError(
+      payload?.message ?? "Payments could not be loaded.",
       response.status,
     );
   }

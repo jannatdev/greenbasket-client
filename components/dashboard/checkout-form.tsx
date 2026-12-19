@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 
 /** Payment method chosen on the checkout page. */
 export type CheckoutPaymentMethod = "cod" | "stripe";
@@ -35,8 +36,11 @@ interface CheckoutFormProps {
   onPlaceOrder: (submission: CheckoutSubmission) => void;
   /** Disables the flow while the order/session request is in flight. */
   submitting: boolean;
-  /** Selected payment method (owned by the page so the summary button can react). */
-  paymentMethod: CheckoutPaymentMethod;
+  /**
+   * Selected payment method (owned by the page so the summary button can
+   * react). Null until the customer explicitly picks one.
+   */
+  paymentMethod: CheckoutPaymentMethod | null;
   onPaymentMethodChange: (method: CheckoutPaymentMethod) => void;
 }
 
@@ -98,6 +102,18 @@ export function CheckoutForm({
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting) return;
+
+    // The summary button is disabled until a method is chosen, but the
+    // form can still be submitted with Enter - never create an order
+    // without an explicit payment method.
+    if (!paymentMethod) {
+      toast.add({
+        type: "error",
+        title: "Choose a payment method",
+        description: "Select Cash on Delivery or Stripe to continue.",
+      });
+      return;
+    }
 
     const trimmedName = name.trim();
     const trimmedPhone = phone.trim();
@@ -247,7 +263,7 @@ export function CheckoutForm({
         </CardHeader>
         <CardContent>
           <RadioGroup
-            value={paymentMethod}
+            value={paymentMethod ?? ""}
             onValueChange={(value) =>
               onPaymentMethodChange(value as CheckoutPaymentMethod)
             }
@@ -276,6 +292,12 @@ export function CheckoutForm({
               </div>
             ))}
           </RadioGroup>
+
+          {!paymentMethod ? (
+            <p className="mt-4 text-xs font-medium text-muted-foreground">
+              Select one payment method to continue.
+            </p>
+          ) : null}
 
           <div className="mt-5 flex items-center gap-2 rounded-lg bg-accent/60 p-3 text-xs text-accent-foreground">
             <Wallet aria-hidden="true" className="size-4 shrink-0" />

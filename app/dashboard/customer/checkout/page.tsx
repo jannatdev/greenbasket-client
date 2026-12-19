@@ -4,7 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Loader2, Package, ShieldAlert, ShieldCheck, Truck } from "lucide-react";
+import {
+  CreditCard,
+  Loader2,
+  Package,
+  ShieldAlert,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
 
 import { useAuth } from "@/contexts/auth-context";
 import { useCart } from "@/contexts/cart-context";
@@ -43,8 +50,11 @@ export default function CustomerCheckoutPage() {
   const { user, isPending } = useAuth();
   const { items, removeOrderedItems } = useCart();
 
+  // Nothing is selected up front: an order must never be created before
+  // the customer explicitly picks COD or Stripe (the default used to be
+  // "cod", so an accidental submit silently produced a cash order).
   const [paymentMethod, setPaymentMethod] =
-    useState<CheckoutPaymentMethod>("cod");
+    useState<CheckoutPaymentMethod | null>(null);
   const [submitting, setSubmitting] = useState(false);
   /** "placing order" | "opening Stripe" - drives the button label. */
   const [phase, setPhase] = useState<"idle" | "placing" | "session">("idle");
@@ -52,12 +62,17 @@ export default function CustomerCheckoutPage() {
   // Guards against double clicks even before React re-renders.
   const inFlightRef = useRef(false);
   /**
-   * Order already created for the current cart. Re-used on retry so a
-   * failed session request never produces duplicate orders.
+   * Order already created for the current cart + payment method.
+   * Re-used on retry so a failed session request never produces
+   * duplicate orders - but never across payment methods, otherwise a
+   * COD order would be sent to the Stripe endpoint (409) and the
+   * customer would never reach the Stripe checkout.
    */
-  const pendingOrderRef = useRef<{ id: string; signature: string } | null>(
-    null,
-  );
+  const pendingOrderRef = useRef<{
+    id: string;
+    signature: string;
+    paymentMethod: CheckoutPaymentMethod;
+  } | null>(null);
 
   // Preview totals only - the server recalculates the real amount from
   // MongoDB prices when the order and the Stripe session are created.
@@ -118,6 +133,14 @@ export default function CustomerCheckoutPage() {
 
   const handlePlaceOrder = async (submission: CheckoutSubmission) => {
     if (inFlightRef.current) return;
+    if (!submission.paymentMethod) {
+      toast.add({
+        type: "error",
+        title: "Choose a payment method",
+        description: "Select Cash on Delivery or Stripe before placing your order.",
+      });
+      return;
+    }
     if (items.length === 0) {
       toast.add({
         type: "error",
@@ -134,8 +157,18 @@ export default function CustomerCheckoutPage() {
     try {
       // 1) Create the order - prices stay on the server; the browser only
       //    sends product ids, quantities and the delivery details.
-      let orderId = pendingOrderRef.current?.id;
-      if (!orderId || pendingOrderRef.current?.signature !== cartSignature) {
+      //    An existing order is reused only when the cart AND the payment
+      //    method match: handing a COD order to the Stripe endpoint would
+      //    fail with 409 and the customer would never reach Stripe.
+      const reusable = pendingOrderRef.current;
+      let orderId =
+        reusable &&
+        reusable.signature === cartSignature &&
+        reusable.paymentMethod === submission.paymentMethod
+          ? reusable.id
+          : undefined;
+
+      if (!orderId) {
         const order = await createOrder({
           userId: user?.id,
           customer: submission.customer,
@@ -146,7 +179,11 @@ export default function CustomerCheckoutPage() {
           paymentMethod: submission.paymentMethod,
         });
         orderId = order._id;
-        pendingOrderRef.current = { id: order._id, signature: cartSignature };
+        pendingOrderRef.current = {
+          id: order._id,
+          signature: cartSignature,
+          paymentMethod: submission.paymentMethod,
+        };
 
         // Cash on delivery: the backend confirmed the order, so the
         // purchased lines leave the cart (Stripe orders keep their cart
@@ -184,7 +221,9 @@ export default function CustomerCheckoutPage() {
       toast.add({
         type: "error",
         title:
-          paymentMethod === "stripe" ? "Could not start payment" : "Order failed",
+          submission.paymentMethod === "stripe"
+            ? "Could not start payment"
+            : "Order failed",
         description: message,
       });
       inFlightRef.current = false;
@@ -195,13 +234,15 @@ export default function CustomerCheckoutPage() {
 
   const empty = items.length === 0;
   const buttonLabel =
-    phase === "session"
-      ? "Redirecting to Stripe…"
-      : phase === "placing"
-        ? "Placing order…"
-        : paymentMethod === "stripe"
-          ? "Pay with Stripe"
-          : "Place order";
+    !paymentMethod
+      ? "Select a payment method"
+      : phase === "session"
+        ? "Redirecting to Stripe…"
+        : phase === "placing"
+          ? "Placing order…"
+          : paymentMethod === "stripe"
+            ? "Pay with Stripe"
+            : "Place order";
 
   return (
     <div className="flex flex-col gap-6">
@@ -297,11 +338,13 @@ export default function CustomerCheckoutPage() {
             <Button
               type="submit"
               form="checkout-form"
-              disabled={empty || submitting}
+              disabled={empty || submitting || !paymentMethod}
               className="mt-2 w-full gap-2 bg-primary text-primary-foreground"
             >
               {submitting ? (
                 <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+              ) : !paymentMethod ? (
+                <CreditCard aria-hidden="true" className="size-4" />
               ) : paymentMethod === "stripe" ? (
                 <ShieldCheck aria-hidden="true" className="size-4" />
               ) : (
@@ -310,7 +353,9 @@ export default function CustomerCheckoutPage() {
               {buttonLabel}
             </Button>
             <p className="text-center text-xs text-muted-foreground">
-              Payment is verified on the server before confirmation.
+              {paymentMethod
+                ? "Payment is verified on the server before confirmation."
+                : "Choose a payment method above to continue."}
             </p>
           </CardContent>
         </Card>

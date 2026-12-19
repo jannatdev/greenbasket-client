@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { MainHeader } from "@/components/layout/main-header";
@@ -22,8 +22,14 @@ export function Navbar() {
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <TopBar />
         <MainHeader />
-        <BottomNav />
-        <MobileMenu onNavigate={() => setMenuOpen(false)} />
+        {/* BottomNav and MobileMenu read `usePathname` for the active link.
+            On dynamic routes (e.g. /shop/[id]) that value is only known at
+            runtime, so they stream in behind a boundary instead of blocking
+            the prerendered shell. */}
+        <Suspense fallback={null}>
+          <BottomNav />
+          <MobileMenu onNavigate={() => setMenuOpen(false)} />
+        </Suspense>
       </Sheet>
     </header>
   );

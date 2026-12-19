@@ -23,7 +23,12 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 /** Maps a Better Auth session user onto the navbar's AuthUser shape. */
 function toAuthUser(
   sessionUser:
-    | { name?: string | null; email?: string | null; role?: string | null }
+    | {
+        id?: string;
+        name?: string | null;
+        email?: string | null;
+        role?: string | null;
+      }
     | null
     | undefined,
 ): AuthUser | null {
@@ -35,6 +40,7 @@ function toAuthUser(
       : "normal-user";
 
   return {
+    id: sessionUser.id,
     name: sessionUser.name,
     email: sessionUser.email ?? undefined,
     role,

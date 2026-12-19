@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
@@ -25,12 +25,19 @@ export function DashboardShell({ slug, children }: DashboardShellProps) {
   return (
     <TooltipProvider delay={75}>
       <SidebarProvider>
-        <DashboardSidebar nav={nav} />
+        {/* Both read `usePathname` for the active item; on dynamic routes
+            (e.g. /dashboard/customer/orders/[id]) it is runtime-only, so the
+            chrome streams in behind a boundary. */}
+        <Suspense fallback={null}>
+          <DashboardSidebar nav={nav} />
+        </Suspense>
         <div
           data-slot="dashboard-inset"
           className="relative flex min-w-0 flex-1 flex-col bg-background"
         >
-          <DashboardHeader nav={nav} />
+          <Suspense fallback={null}>
+            <DashboardHeader nav={nav} />
+          </Suspense>
           <div className="flex-1 px-4 py-6 md:px-6">
             <div className="mx-auto w-full max-w-6xl">{children}</div>
           </div>

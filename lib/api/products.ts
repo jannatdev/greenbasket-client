@@ -35,15 +35,46 @@ export class ProductApiError extends Error {
 }
 
 /**
+ * Wraps a network-level failure (API not running, wrong host, blocked by
+ * the browser…) with an actionable message instead of the bare
+ * "fetch failed" the shop page would otherwise display.
+ */
+const networkError = (path: string, caught: unknown): ProductApiError => {
+  const detail =
+    caught instanceof Error && caught.message
+      ? caught.message
+      : "network error";
+  return new ProductApiError(
+    `Could not reach the GreenBasket API at ${API_BASE_URL}${path} (${detail}). ` +
+      "Start the backend with `npm run dev` inside greenbasket-server, then retry.",
+    0,
+  );
+};
+
+/** Performs a GET request, converting transport failures into ProductApiError. */
+const getJson = async (path: string): Promise<Response> => {
+  try {
+    return await fetch(`${API_BASE_URL}${path}`);
+  } catch (caught) {
+    throw networkError(path, caught);
+  }
+};
+
+/**
  * POST /api/v1/products — creates a product and returns it.
  * Throws `ProductApiError` when the server rejects the payload.
  */
 export async function createProduct(input: ProductInput): Promise<Product> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/products`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/api/v1/products`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  } catch (caught) {
+    throw networkError("/api/v1/products", caught);
+  }
 
   const payload = (await response.json().catch(() => null)) as
     | (ApiErrorPayload & { product?: Product })
@@ -64,9 +95,8 @@ export async function createProduct(input: ProductInput): Promise<Product> {
  * Throws `ProductApiError` when the product cannot be loaded.
  */
 export async function fetchProduct(id: string): Promise<Product> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/v1/products/${encodeURIComponent(id)}`,
-  );
+  const path = `/api/v1/products/${encodeURIComponent(id)}`;
+  const response = await getJson(path);
 
   const payload = (await response.json().catch(() => null)) as
     | (ApiErrorPayload & { product?: Product })
@@ -95,7 +125,7 @@ export async function fetchProducts(params?: {
   if (params?.search) query.set("search", params.search);
   const suffix = query.toString() ? `?${query.toString()}` : "";
 
-  const response = await fetch(`${API_BASE_URL}/api/v1/products${suffix}`);
+  const response = await getJson(`/api/v1/products${suffix}`);
 
   const payload = (await response.json().catch(() => null)) as
     | (ApiErrorPayload & { products?: Product[] })

@@ -13,6 +13,8 @@ export type UserRole = "admin" | "normal-user" | "store-manager";
  * (see `contexts/auth-context.tsx`).
  */
 export interface AuthUser {
+  /** Better Auth user id - stored on orders as the owning customer. */
+  id?: string;
   name: string;
   email?: string;
   role: UserRole;
@@ -21,7 +23,14 @@ export interface AuthUser {
 export interface CartItem {
   productId: string;
   name: string;
+  /** Price the customer pays (discount price when the product has one). */
   price: number;
+  /**
+   * Regular, undiscounted price. Present when the product had a discount,
+   * so the checkout preview can show the same subtotal/discount the
+   * server computes for the order.
+   */
+  regularPrice?: number;
   quantity: number;
   /** Display data carried with the item so cart rows never need a refetch. */
   image?: string;

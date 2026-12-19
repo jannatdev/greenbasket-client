@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   AlertTriangle,
-  Loader2,
   Minus,
   Package,
   Plus,
@@ -15,9 +14,7 @@ import {
   Star,
 } from "lucide-react";
 
-import { useAuth } from "@/contexts/auth-context";
 import { useCart } from "@/contexts/cart-context";
-import { loginUrlFor } from "@/lib/auth-redirect";
 import { fetchProduct } from "@/lib/api/products";
 import {
   BRAND_AMBER,
@@ -71,8 +68,6 @@ function Breadcrumbs() {
 /** Full product page body: loads one product and renders its details. */
 export function ProductDetails({ id }: ProductDetailsProps) {
   const router = useRouter();
-  const pathname = usePathname();
-  const { user, isPending: sessionPending } = useAuth();
   const { addItem } = useCart();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -115,45 +110,9 @@ export function ProductDetails({ id }: ProductDetailsProps) {
     };
   }, [id]);
 
-  // Protected page: anonymous visitors go to login and come back here.
-  useEffect(() => {
-    if (sessionPending || user) return;
-    router.replace(loginUrlFor(pathname));
-  }, [sessionPending, user, router, pathname]);
-
-  // Session still resolving — keep the loading state to avoid a redirect flash.
-  if (sessionPending) {
-    return (
-      <div className="flex flex-col gap-6">
-        <Breadcrumbs />
-        <DetailsSkeleton />
-      </div>
-    );
-  }
-
-  // Redirecting to /login?redirect=/shop/<id>.
-  if (!user) {
-    return (
-      <div className="flex flex-col gap-6">
-        <Breadcrumbs />
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-muted px-6 py-14 text-center">
-          <Loader2
-            aria-hidden="true"
-            className="size-6 animate-spin text-primary"
-          />
-          <div>
-            <p className="font-semibold text-foreground">
-              Log in to view this product
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Taking you to the login page — you&apos;ll return here right
-              after.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Product pages are public: anyone can browse and add to cart, and the
+  // login requirement is enforced at checkout (only signed-in customers
+  // can place an order).
 
   if (loading) {
     return (
@@ -206,6 +165,9 @@ export function ProductDetails({ id }: ProductDetailsProps) {
         productId: product._id,
         name: product.name,
         price,
+        // Keep the regular price so checkout can show the discount the
+        // server will calculate for the order.
+        regularPrice: product.price,
         quantity: selectedQuantity,
         image: product.image,
         unit: product.unit,
@@ -218,6 +180,12 @@ export function ProductDetails({ id }: ProductDetailsProps) {
       });
 
       setQuantity(1);
+
+      // Continue to the payment step right away: the checkout page shows
+      // the cart summary, the delivery form and the payment method
+      // (COD / Stripe). Signed-out visitors are sent to login first and
+      // come back to this same checkout page.
+      router.push("/dashboard/customer/checkout");
     } catch {
       toast.add({
         type: "error",

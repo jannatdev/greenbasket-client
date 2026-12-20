@@ -14,7 +14,7 @@ function ShopFallback() {
   );
 }
 
-/** Awaits `?category=…` and `?store=…`, then hands them to the shop. */
+/** Awaits `?category=…`, `?store=…` and `?q=…`, then hands them to the shop. */
 async function ShopLoader({
   searchParams,
 }: {
@@ -25,8 +25,17 @@ async function ShopLoader({
   const category = typeof rawCategory === "string" && rawCategory ? rawCategory : undefined;
   const rawStore = query?.store;
   const store = typeof rawStore === "string" && rawStore ? rawStore : undefined;
+  const rawSearch = query?.q;
+  const search = typeof rawSearch === "string" && rawSearch.trim() ? rawSearch.trim() : undefined;
 
-  return <ShopBrowser initialCategory={category} initialStore={store} />;
+  return (
+    <ShopBrowser
+      key={`${category ?? "all"}:${store ?? ""}:${search ?? ""}`}
+      initialCategory={category}
+      initialStore={store}
+      initialSearch={search}
+    />
+  );
 }
 
 /** `/shop` — browsable product grid with category filters and pagination. */

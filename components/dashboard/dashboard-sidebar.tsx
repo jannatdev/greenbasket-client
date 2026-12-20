@@ -40,7 +40,7 @@ interface DashboardSidebarProps {
  * (UI only — session handling arrives with the auth phase).
  */
 export function DashboardSidebar({ nav }: DashboardSidebarProps) {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
 
   return (
     <Sidebar collapsible="icon">
@@ -104,6 +104,7 @@ export function DashboardSidebar({ nav }: DashboardSidebarProps) {
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Log out"
+              onClick={() => void signOut()}
               className="text-muted-foreground hover:text-destructive data-active:text-destructive"
             >
               <LogOut aria-hidden="true" />

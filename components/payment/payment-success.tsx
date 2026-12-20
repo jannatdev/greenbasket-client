@@ -11,9 +11,12 @@ import {
   ShoppingCart,
 } from "lucide-react";
 
+import { useAuth } from "@/contexts/auth-context";
 import { useCart } from "@/contexts/cart-context";
+import { loginUrlFor } from "@/lib/auth-redirect";
 import {
   checkoutVerify,
+  PaymentApiError,
   type PaymentVerification,
 } from "@/lib/api/payment";
 import { formatPrice } from "@/lib/product-format";
@@ -45,11 +48,13 @@ interface PaymentSuccessContentProps {
 export function PaymentSuccessContent({
   sessionId,
 }: PaymentSuccessContentProps) {
+  const { user, isPending } = useAuth();
   const { removeOrderedItems } = useCart();
   const [verification, setVerification] = useState<PaymentVerification | null>(
     null,
   );
   const [error, setError] = useState<string | null>(null);
+  const [needsLogin, setNeedsLogin] = useState(false);
   const [checking, setChecking] = useState(true);
 
   // The cart is cleared exactly once, even if verification re-runs.
@@ -62,6 +67,7 @@ export function PaymentSuccessContent({
    */
   const verify = useCallback(async () => {
     try {
+      setNeedsLogin(false);
       const result = await checkoutVerify(sessionId);
       setVerification(result);
 
@@ -76,6 +82,9 @@ export function PaymentSuccessContent({
         });
       }
     } catch (caught) {
+      if (caught instanceof PaymentApiError && caught.status === 401) {
+        setNeedsLogin(true);
+      }
       setError(
         caught instanceof Error && caught.message
           ? caught.message
@@ -94,14 +103,19 @@ export function PaymentSuccessContent({
   };
 
   useEffect(() => {
-    // Verify once per session id; later cart changes must not re-trigger
-    // it (removeOrderedItems is already ref-stable in the provider).
-    // The verify call is async: every state update lands after the
-    // network response, never synchronously during this effect.
+    // Wait until Better Auth finishes resolving the session so the
+    // Bearer token is attached before calling POST /api/v1/payment/verify.
+    if (isPending) return;
+    if (!user) {
+      setNeedsLogin(true);
+      setError("Please sign in to verify this payment.");
+      setChecking(false);
+      return;
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void verify();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]);
+  }, [sessionId, isPending, user?.id]);
 
   // Still verifying (first run) - the redirect alone proves nothing.
   if (!verification && !error) {
@@ -128,18 +142,32 @@ export function PaymentSuccessContent({
             className="size-10 text-destructive"
           />
         }
-        title="We could not verify the payment"
+        title={needsLogin ? "Sign in required" : "We could not verify the payment"}
         description={error}
         actions={
-          <>
-            <Button onClick={recheck} disabled={checking}>
-              <RefreshCw aria-hidden="true" className="size-4" />
-              Try again
+          needsLogin ? (
+            <Button
+              render={
+                <Link
+                  href={loginUrlFor(
+                    `/payment/success?session_id=${encodeURIComponent(sessionId)}`,
+                  )}
+                />
+              }
+            >
+              Sign in to verify
             </Button>
-            <Button render={<Link href="/dashboard/customer/checkout" />} variant="outline">
-              Back to checkout
-            </Button>
-          </>
+          ) : (
+            <>
+              <Button onClick={recheck} disabled={checking}>
+                <RefreshCw aria-hidden="true" className="size-4" />
+                Try again
+              </Button>
+              <Button render={<Link href="/dashboard/customer/checkout" />} variant="outline">
+                Back to checkout
+              </Button>
+            </>
+          )
         }
       />
     );
@@ -187,20 +215,27 @@ export function PaymentSuccessContent({
 
           <div className="mt-2 flex flex-col gap-2 sm:flex-row">
             <Button
+              render={<Link href="/dashboard/customer/orders" />}
+              className="flex-1"
+            >
+              My Orders
+            </Button>
+            <Button
               render={<Link href={`/dashboard/customer/orders/${verification.orderId}`} />}
+              variant="outline"
               className="flex-1"
             >
               View order details
             </Button>
-            <Button
-              render={<Link href="/shop" />}
-              variant="outline"
-              className="flex-1"
-            >
-              <ShoppingCart aria-hidden="true" className="size-4" />
-              Continue shopping
-            </Button>
           </div>
+          <Button
+            render={<Link href="/shop" />}
+            variant="ghost"
+            className="w-full"
+          >
+            <ShoppingCart aria-hidden="true" className="size-4" />
+            Continue shopping
+          </Button>
         </CardContent>
       </Card>
     );

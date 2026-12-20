@@ -51,6 +51,13 @@ export interface ApiFetchOptions {
   /** Query params; `undefined`/`null`/empty values are skipped. */
   query?: Record<string, string | number | boolean | undefined | null>;
   signal?: AbortSignal;
+  /**
+   * Attach the Better Auth session token / cookie (default `true`).
+   * Set `false` for public endpoints (shop catalog, public store profile)
+   * so they never trigger auth preflights or fail when a session changes.
+   */
+  auth?: boolean;
+  cache?: RequestCache;
 }
 
 /**
@@ -77,7 +84,7 @@ export async function apiFetch<T = unknown>(
   path: string,
   options: ApiFetchOptions = {},
 ): Promise<T> {
-  const { method = "GET", body, query, signal } = options;
+  const { method = "GET", body, query, signal, auth = true, cache } = options;
 
   const url = new URL(`${API_BASE_URL}${path}`);
   if (query) {
@@ -90,7 +97,7 @@ export async function apiFetch<T = unknown>(
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   // Server-side proof of the session (verified against MongoDB).
-  if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
+  if (auth && sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
 
   let response: Response;
   try {
@@ -100,8 +107,10 @@ export async function apiFetch<T = unknown>(
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
       // Cookie fallback: lets the Express API verify the same session
       // when no Bearer token is available (cross-origin, hence CORS
-      // `credentials: true` on the server).
-      credentials: "include",
+      // `credentials: true` on the server). Public requests omit auth so
+      // they behave identically for anonymous and signed-in visitors.
+      credentials: auth ? "include" : "omit",
+      ...(cache ? { cache } : {}),
       ...(signal ? { signal } : {}),
     });
   } catch (caught) {

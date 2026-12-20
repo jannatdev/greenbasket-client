@@ -61,6 +61,7 @@ export async function fetchProduct(id: string): Promise<Product> {
   try {
     const payload = await apiFetch<{ product?: Product }>(
       `/api/v1/products/${encodeURIComponent(id)}`,
+      { auth: false },
     );
     if (!payload.product) {
       throw new ApiError("The product could not be loaded.", 404);
@@ -85,14 +86,17 @@ export async function fetchProducts(params?: {
   mine?: boolean;
 }): Promise<Product[]> {
   try {
+    const isManagerScope = Boolean(params?.mine);
     const payload = await apiFetch<{ products?: Product[] }>(
       "/api/v1/products",
       {
+        auth: isManagerScope,
+        cache: "no-store",
         query: {
           category: params?.category,
           search: params?.search,
           store: params?.store,
-          mine: params?.mine ? "1" : undefined,
+          mine: isManagerScope ? "1" : undefined,
         },
       },
     );

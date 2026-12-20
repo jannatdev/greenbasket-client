@@ -44,7 +44,7 @@ export type OrderStatus =
 /** Display labels for every fulfillment status. */
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   pending: "Pending",
-  confirmed: "Confirm",
+  confirmed: "Confirmed",
   processing: "Processing",
   "ready-for-delivery": "Ready for Delivery",
   "out-for-delivery": "Out for Delivery",
@@ -137,17 +137,65 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
   }
 }
 
+/** Order as returned to its owning customer (with store + transaction info). */
+export interface CustomerOrder extends Order {
+  /** Store the order belongs to (joined from `stores`). */
+  storeName: string | null;
+  storeAddress: string | null;
+  /** Stripe PaymentIntent id when paid online. */
+  transactionId: string | null;
+}
+
 /**
  * GET /api/v1/orders/:id - fetches one order (order details page).
  * Throws `OrderApiError` when the order cannot be loaded.
  */
-export async function fetchOrder(id: string): Promise<Order> {
+export async function fetchOrder(id: string): Promise<CustomerOrder> {
   try {
-    const payload = await apiFetch<{ order?: Order }>(
+    const payload = await apiFetch<{ order?: CustomerOrder }>(
       `/api/v1/orders/${encodeURIComponent(id)}`,
+      { cache: "no-store" },
     );
     if (!payload.order) {
       throw new ApiError("The order could not be loaded.", 404);
+    }
+    return payload.order;
+  } catch (error) {
+    throw asOrderError(error);
+  }
+}
+
+/**
+ * GET /api/v1/orders/mine - the signed-in customer's own orders,
+ * newest first. Ownership comes from the verified session.
+ */
+export async function fetchCustomerOrders(): Promise<CustomerOrder[]> {
+  try {
+    const payload = await apiFetch<{ orders?: CustomerOrder[] }>(
+      "/api/v1/orders/mine",
+      { cache: "no-store" },
+    );
+    if (!payload.orders) {
+      throw new ApiError("Your orders could not be loaded.", 500);
+    }
+    return payload.orders;
+  } catch (error) {
+    throw asOrderError(error);
+  }
+}
+
+/**
+ * PATCH /api/v1/orders/:id/cancel - cancels an eligible pending unpaid
+ * order belonging to the signed-in customer.
+ */
+export async function cancelCustomerOrder(id: string): Promise<CustomerOrder> {
+  try {
+    const payload = await apiFetch<{ order?: CustomerOrder }>(
+      `/api/v1/orders/${encodeURIComponent(id)}/cancel`,
+      { method: "PATCH" },
+    );
+    if (!payload.order) {
+      throw new ApiError("The order could not be cancelled.", 500);
     }
     return payload.order;
   } catch (error) {

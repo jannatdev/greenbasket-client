@@ -18,6 +18,8 @@ interface AuthContextValue {
   /** True while the session request is still in flight. */
   isPending: boolean;
   signOut: () => Promise<void>;
+  /** Refreshes the Better Auth session after profile updates. */
+  refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -29,12 +31,14 @@ function toAuthUser(
         id?: string;
         name?: string | null;
         email?: string | null;
+        image?: string | null;
+        phone?: string | null;
         role?: string | null;
       }
     | null
     | undefined,
 ): AuthUser | null {
-  if (!sessionUser?.name) return null;
+  if (!sessionUser?.id && !sessionUser?.email && !sessionUser?.name) return null;
 
   const role: UserRole =
     sessionUser.role === "store-manager" || sessionUser.role === "admin"
@@ -43,8 +47,16 @@ function toAuthUser(
 
   return {
     id: sessionUser.id,
-    name: sessionUser.name,
+    name: sessionUser.name?.trim() || sessionUser.email?.split("@")[0] || "User",
     email: sessionUser.email ?? undefined,
+    image:
+      typeof sessionUser.image === "string" && sessionUser.image.trim()
+        ? sessionUser.image.trim()
+        : undefined,
+    phone:
+      typeof sessionUser.phone === "string" && sessionUser.phone.trim()
+        ? sessionUser.phone.trim()
+        : undefined,
     role,
   };
 }
@@ -55,14 +67,15 @@ function toAuthUser(
  * based on this state.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { data, isPending } = authClient.useSession();
+  const { data, isPending, refetch } = authClient.useSession();
 
   const user = toAuthUser(data?.user);
   const sessionToken = data?.session?.token ?? null;
 
-  // Every API request carries this token as `Authorization: Bearer …`
-  // (see lib/api/http.ts), which the Express API verifies against its
-  // session collection. Cleared automatically on sign-out.
+  // Keep the module-level token cache aligned immediately so child
+  // mount effects triggered after session resolution include Bearer auth.
+  setSessionToken(sessionToken);
+
   useEffect(() => {
     setSessionToken(sessionToken);
   }, [sessionToken]);
@@ -71,9 +84,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await authClient.signOut();
   }, []);
 
+  const refreshSession = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
+
   const value = useMemo(
-    () => ({ user, isPending, signOut }),
-    [user, isPending, signOut],
+    () => ({ user, isPending, signOut, refreshSession }),
+    [user, isPending, signOut, refreshSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

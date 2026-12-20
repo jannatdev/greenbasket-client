@@ -17,6 +17,10 @@ export interface AuthUser {
   id?: string;
   name: string;
   email?: string;
+  /** Profile avatar image URL when set. */
+  image?: string;
+  /** Optional contact number when stored on the user profile. */
+  phone?: string;
   role: UserRole;
 }
 
@@ -35,6 +39,13 @@ export interface CartItem {
   /** Display data carried with the item so cart rows never need a refetch. */
   image?: string;
   unit?: string;
+  /** Remaining stock at the last sync — caps the quantity stepper. */
+  stock?: number;
+  /** False when the product was disabled while it sat in the cart. */
+  isAvailable?: boolean;
+  /** Store the product belongs to (joined by the cart API). */
+  storeId?: string;
+  storeName?: string;
 }
 
 export interface Category {

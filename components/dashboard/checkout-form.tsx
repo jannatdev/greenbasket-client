@@ -89,9 +89,9 @@ export function CheckoutForm({
   const { user } = useAuth();
 
   // The session has resolved before this form mounts, so the signed-in
-  // name is available for the initial value (still editable).
+  // name and contact number (if available) pre-fill as editable values.
   const [name, setName] = useState(() => user?.name ?? "");
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(() => user?.phone ?? "");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});

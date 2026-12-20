@@ -171,6 +171,10 @@ export function ProductDetails({ id }: ProductDetailsProps) {
         quantity: selectedQuantity,
         image: product.image,
         unit: product.unit,
+        stock: product.stock,
+        isAvailable: product.isAvailable,
+        storeId: product.storeId ?? product.store?._id,
+        storeName: product.store?.storeName,
       });
 
       toast.add({

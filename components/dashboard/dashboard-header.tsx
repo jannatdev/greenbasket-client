@@ -149,7 +149,7 @@ function initialsOf(name: string) {
 
 /** Avatar dropdown with Profile (link) and Log out (UI only). */
 function UserMenu({ nav }: { nav: DashboardNav }) {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
 
   if (!user) {
     return (
@@ -199,7 +199,11 @@ function UserMenu({ nav }: { nav: DashboardNav }) {
           <User aria-hidden="true" />
           Profile
         </DropdownMenuItem>
-        <DropdownMenuItem variant="destructive" className="gap-2">
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={() => void signOut()}
+          className="gap-2"
+        >
           <LogOut aria-hidden="true" />
           Log out
         </DropdownMenuItem>

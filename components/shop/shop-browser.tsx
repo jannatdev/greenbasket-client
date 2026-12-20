@@ -25,15 +25,21 @@ interface ShopBrowserProps {
   initialCategory?: string;
   /** Store id or slug picked up from `/shop?store=…`, if present. */
   initialStore?: string;
+  /** Search term picked up from `/shop?q=…`, if present. */
+  initialSearch?: string;
 }
 
 /**
- * Client-side shop: loads every product once, then filters by category and
- * paginates in memory (9 products per page, 3-card grid).
+ * Client-side shop: loads every product once, then filters by category/search
+ * and paginates in memory (9 products per page, 3-card grid).
  * With `initialStore` the listing is scoped to that one store's public
  * shop and a store header (image, name, description) is shown above it.
  */
-export function ShopBrowser({ initialCategory, initialStore }: ShopBrowserProps) {
+export function ShopBrowser({
+  initialCategory,
+  initialStore,
+  initialSearch,
+}: ShopBrowserProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +91,9 @@ export function ShopBrowser({ initialCategory, initialStore }: ShopBrowserProps)
 
       try {
         const next = await fetchProducts(
-          initialStore ? { store: initialStore } : undefined,
+          initialStore || initialSearch
+            ? { store: initialStore, search: initialSearch }
+            : undefined,
         );
         if (!cancelled) setProducts(next);
       } catch (caught) {
@@ -107,7 +115,7 @@ export function ShopBrowser({ initialCategory, initialStore }: ShopBrowserProps)
     return () => {
       cancelled = true;
     };
-  }, [reloadKey, initialStore]);
+  }, [reloadKey, initialStore, initialSearch]);
 
   /**
    * Every category is always listed (plus any unknown slug found on a

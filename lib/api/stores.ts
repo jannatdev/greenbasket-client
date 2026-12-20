@@ -53,6 +53,7 @@ export async function updateMyStore(
 export async function fetchStore(idOrSlug: string): Promise<Store> {
   const payload = await apiFetch<StorePayload>(
     `/api/v1/stores/${encodeURIComponent(idOrSlug)}`,
+    { auth: false, cache: "no-store" },
   );
   if (!payload.store) {
     throw new Error("Store not found.");

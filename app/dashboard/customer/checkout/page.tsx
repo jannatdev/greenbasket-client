@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
+  AlertTriangle,
   CreditCard,
   Loader2,
   Package,
   ShieldAlert,
   ShieldCheck,
+  Store,
   Truck,
 } from "lucide-react";
 
@@ -48,7 +50,7 @@ import { toast } from "@/components/ui/toast";
 export default function CustomerCheckoutPage() {
   const router = useRouter();
   const { user, isPending } = useAuth();
-  const { items, removeOrderedItems } = useCart();
+  const { items, count, hydrated, syncState, refresh, removeOrderedItems } = useCart();
 
   // Nothing is selected up front: an order must never be created before
   // the customer explicitly picks COD or Stripe (the default used to be
@@ -106,7 +108,26 @@ export default function CustomerCheckoutPage() {
     router.replace(loginUrlFor("/dashboard/customer/checkout"));
   }, [isPending, user, router]);
 
-  if (isPending || !user) return <CheckoutSkeleton />;
+  // Ensure the customer's cart reflects latest MongoDB prices/stock/stores.
+  useEffect(() => {
+    if (isPending || !user || user.role !== "normal-user") return;
+    void refresh();
+  }, [isPending, user, refresh]);
+
+  const hasBlockingIssue = useMemo(
+    () =>
+      items.some(
+        (item) =>
+          item.isAvailable === false ||
+          (typeof item.stock === "number" &&
+            (item.stock <= 0 || item.quantity > item.stock)),
+      ),
+    [items],
+  );
+
+  if (isPending || !user || !hydrated || (syncState === "syncing" && items.length === 0)) {
+    return <CheckoutSkeleton />;
+  }
 
   // Only signed-in customers may order: managers and admins manage
   // stores, they do not shop here.
@@ -146,6 +167,15 @@ export default function CustomerCheckoutPage() {
         type: "error",
         title: "Your cart is empty",
         description: "Add products to your cart before placing an order.",
+      });
+      return;
+    }
+    if (hasBlockingIssue) {
+      toast.add({
+        type: "error",
+        title: "Review your cart",
+        description:
+          "Some items are unavailable or exceed available stock. Please update your cart before checking out.",
       });
       return;
     }
@@ -267,6 +297,19 @@ export default function CustomerCheckoutPage() {
             <CardDescription>Review items before placing the order.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm">
+            {hasBlockingIssue ? (
+              <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
+                <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                <span>
+                  Some cart items are unavailable or exceed current stock.{" "}
+                  <Link href="/dashboard/customer/cart" className="underline">
+                    Return to My Cart
+                  </Link>{" "}
+                  to adjust them.
+                </span>
+              </div>
+            ) : null}
+
             {empty ? (
               <EmptyState
                 icon={Package}
@@ -302,10 +345,16 @@ export default function CustomerCheckoutPage() {
                       <p className="truncate font-medium text-foreground">
                         {item.name}
                       </p>
+                      {item.storeName ? (
+                        <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+                          <Store aria-hidden="true" className="size-3 shrink-0 text-primary" />
+                          {item.storeName}
+                        </p>
+                      ) : null}
                       <p className="text-xs text-muted-foreground">
                         {formatPrice(item.price)}
                         {item.unit ? ` per ${unitLabel(item.unit)}` : ""} ·{" "}
-                        {item.quantity} × {formatPrice(item.price * item.quantity)}
+                        {item.quantity} × {formatPrice(item.price)}
                       </p>
                     </div>
                     <p className="shrink-0 font-semibold tabular-nums">
@@ -317,6 +366,7 @@ export default function CustomerCheckoutPage() {
             )}
 
             <div className="flex flex-col gap-3 border-t pt-3">
+              <SummaryRow label="Total items" value={String(count)} />
               <SummaryRow label="Subtotal" value={formatPrice(totals.subtotal)} />
               <SummaryRow label="Discount" value={`-${formatPrice(totals.discount)}`} />
               <SummaryRow
@@ -328,7 +378,7 @@ export default function CustomerCheckoutPage() {
                 }
               />
               <div className="flex items-center justify-between gap-3 border-t pt-3">
-                <span className="font-medium">Total payable</span>
+                <span className="font-medium">Grand total</span>
                 <span className="text-lg font-bold tabular-nums">
                   {formatPrice(totals.total)}
                 </span>
@@ -338,8 +388,8 @@ export default function CustomerCheckoutPage() {
             <Button
               type="submit"
               form="checkout-form"
-              disabled={empty || submitting || !paymentMethod}
-              className="mt-2 w-full gap-2 bg-primary text-primary-foreground"
+              disabled={empty || hasBlockingIssue || submitting || !paymentMethod}
+              className="mt-2 w-full gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
             >
               {submitting ? (
                 <Loader2 aria-hidden="true" className="size-4 animate-spin" />

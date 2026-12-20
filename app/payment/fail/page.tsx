@@ -43,14 +43,21 @@ export default async function PaymentFailPage({
           is still unpaid and your cart is exactly as you left it.
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2 sm:flex-row">
-        {order_id ? <RetryPaymentButton orderId={order_id} /> : null}
+      <CardContent className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        {order_id ? <RetryPaymentButton orderId={order_id} className="flex-1" /> : null}
         <Button
           render={<Link href="/dashboard/customer/checkout" />}
           variant="outline"
           className="flex-1"
         >
           Back to checkout
+        </Button>
+        <Button
+          render={<Link href="/dashboard/customer/cart" />}
+          variant="ghost"
+          className="w-full sm:w-auto"
+        >
+          My cart
         </Button>
       </CardContent>
     </Card>

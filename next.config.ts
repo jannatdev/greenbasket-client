@@ -8,10 +8,16 @@ const nextConfig: NextConfig = {
    images: {
     remotePatterns: [
       {
-       protocol: "http",
+        protocol: "http",
         hostname: "localhost",
         port: "8000",
         pathname: "/uploads/**",
+      },
+      {
+        // ImgBB — designated host for store banners and product images.
+        protocol: "https",
+        hostname: "i.ibb.co",
+        pathname: "/**",
       },
     ],
   },

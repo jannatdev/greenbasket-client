@@ -14,17 +14,19 @@ function ShopFallback() {
   );
 }
 
-/** Awaits `?category=…`, then hands the slug to the client-side shop. */
+/** Awaits `?category=…` and `?store=…`, then hands them to the shop. */
 async function ShopLoader({
   searchParams,
 }: {
   searchParams: PageProps<"/shop">["searchParams"];
 }) {
   const query = await searchParams;
-  const raw = query?.category;
-  const category = typeof raw === "string" && raw ? raw : undefined;
+  const rawCategory = query?.category;
+  const category = typeof rawCategory === "string" && rawCategory ? rawCategory : undefined;
+  const rawStore = query?.store;
+  const store = typeof rawStore === "string" && rawStore ? rawStore : undefined;
 
-  return <ShopBrowser initialCategory={category} />;
+  return <ShopBrowser initialCategory={category} initialStore={store} />;
 }
 
 /** `/shop` — browsable product grid with category filters and pagination. */

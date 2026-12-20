@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AlertTriangle, Package, PackagePlus } from "lucide-react";
 
@@ -26,15 +27,34 @@ const COLUMNS: DataTableColumn<Product>[] = [
   {
     key: "name",
     header: "Product",
-    className: "min-w-44",
+    className: "min-w-56",
     cell: (product) => (
-      <div className="flex flex-col">
-        <span className="font-medium">{product.name}</span>
-        {product.description ? (
-          <span className="text-xs text-muted-foreground line-clamp-1">
-            {product.description}
+      <div className="flex items-center gap-3">
+        {product.image ? (
+          <Image
+            src={product.image}
+            alt={product.name}
+            width={40}
+            height={40}
+            unoptimized
+            className="size-10 shrink-0 rounded-md border object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-muted-foreground"
+          >
+            <Package className="size-4" />
           </span>
-        ) : null}
+        )}
+        <div className="flex min-w-0 flex-col">
+          <span className="font-medium">{product.name}</span>
+          {product.description ? (
+            <span className="text-xs text-muted-foreground line-clamp-1">
+              {product.description}
+            </span>
+          ) : null}
+        </div>
       </div>
     ),
   },
@@ -103,7 +123,7 @@ export default function ProductsPage() {
 
     void (async () => {
       try {
-        const next = await fetchProducts();
+        const next = await fetchProducts({ mine: true });
         if (cancelled) return;
         setProducts(next);
         setError(null);

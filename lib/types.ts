@@ -65,12 +65,16 @@ export interface User {
 export interface Store {
   _id: ObjectId;
   storeName: string;
+  /** URL-friendly store identifier used in public shop links. */
+  slug: string;
   description: string;
   address: string;
+  phone?: string;
   managerId: ObjectId;
   image?: string;
   isActive: boolean;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 /**
@@ -80,6 +84,7 @@ export interface Store {
 export interface ProductStore {
   _id: string;
   storeName: string;
+  slug?: string;
   description?: string;
   address?: string;
   image?: string;

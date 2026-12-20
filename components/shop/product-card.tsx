@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Package, Star } from "lucide-react";
+import { Package, Star, Store } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -87,6 +87,14 @@ export function ProductCard({ product }: ProductCardProps) {
         </span>
         {unitLabel(product.unit)}
       </p>
+
+      {/* Store the product belongs to (when linked). */}
+      {product.store ? (
+        <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+          <Store aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+          <span className="line-clamp-1">{product.store.storeName}</span>
+        </p>
+      ) : null}
 
       {/* Product name. */}
       <h3 className="mt-1 line-clamp-2 text-lg font-bold text-foreground">

@@ -4,10 +4,12 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   type ReactNode,
 } from "react";
 
+import { setSessionToken } from "@/lib/api/http";
 import { authClient } from "@/lib/auth.client";
 import type { AuthUser, UserRole } from "@/lib/types";
 
@@ -56,6 +58,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { data, isPending } = authClient.useSession();
 
   const user = toAuthUser(data?.user);
+  const sessionToken = data?.session?.token ?? null;
+
+  // Every API request carries this token as `Authorization: Bearer …`
+  // (see lib/api/http.ts), which the Express API verifies against its
+  // session collection. Cleared automatically on sign-out.
+  useEffect(() => {
+    setSessionToken(sessionToken);
+  }, [sessionToken]);
 
   const signOut = useCallback(async () => {
     await authClient.signOut();

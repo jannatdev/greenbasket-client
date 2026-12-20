@@ -1,8 +1,8 @@
+import { ApiError, API_BASE_URL, apiFetch } from "@/lib/api/http";
 import type { Product } from "@/lib/types";
 
-/** Backend API base URL (Express server). */
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+// Re-exported so existing imports (`product-form`, `payment`) keep working.
+export { API_BASE_URL };
 
 /** Payload accepted by POST /api/v1/products. */
 export interface ProductInput {
@@ -15,79 +15,42 @@ export interface ProductInput {
   stock: number;
   isAvailable: boolean;
   image?: string;
-  storeId?: string;
-}
-
-interface ApiErrorPayload {
-  success?: boolean;
-  message?: string;
 }
 
 /** Error thrown when the products API rejects a request. */
-export class ProductApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-  ) {
-    super(message);
+export class ProductApiError extends ApiError {
+  constructor(message: string, status: number) {
+    super(message, status);
     this.name = "ProductApiError";
   }
 }
 
-/**
- * Wraps a network-level failure (API not running, wrong host, blocked by
- * the browser…) with an actionable message instead of the bare
- * "fetch failed" the shop page would otherwise display.
- */
-const networkError = (path: string, caught: unknown): ProductApiError => {
-  const detail =
-    caught instanceof Error && caught.message
-      ? caught.message
-      : "network error";
-  return new ProductApiError(
-    `Could not reach the GreenBasket API at ${API_BASE_URL}${path} (${detail}). ` +
-      "Start the backend with `npm run dev` inside greenbasket-server, then retry.",
-    0,
-  );
-};
-
-/** Performs a GET request, converting transport failures into ProductApiError. */
-const getJson = async (path: string): Promise<Response> => {
-  try {
-    return await fetch(`${API_BASE_URL}${path}`);
-  } catch (caught) {
-    throw networkError(path, caught);
-  }
+/** Normalises any thrown value into a `ProductApiError`. */
+const asProductError = (error: unknown): ProductApiError => {
+  if (error instanceof ProductApiError) return error;
+  if (error instanceof ApiError) return new ProductApiError(error.message, error.status);
+  if (error instanceof Error) return new ProductApiError(error.message, 0);
+  return new ProductApiError("Something went wrong.", 0);
 };
 
 /**
- * POST /api/v1/products — creates a product and returns it.
+ * POST /api/v1/products — creates a product in the signed-in manager's
+ * own store (the session token is attached by `apiFetch`).
  * Throws `ProductApiError` when the server rejects the payload.
  */
 export async function createProduct(input: ProductInput): Promise<Product> {
-  let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}/api/v1/products`, {
+    const payload = await apiFetch<{ product?: Product }>("/api/v1/products", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
+      body: input,
     });
-  } catch (caught) {
-    throw networkError("/api/v1/products", caught);
+    if (!payload.product) {
+      throw new ApiError("The product could not be saved.", 500);
+    }
+    return payload.product;
+  } catch (error) {
+    throw asProductError(error);
   }
-
-  const payload = (await response.json().catch(() => null)) as
-    | (ApiErrorPayload & { product?: Product })
-    | null;
-
-  if (!response.ok || !payload?.product) {
-    throw new ProductApiError(
-      payload?.message ?? "The product could not be saved.",
-      response.status,
-    );
-  }
-
-  return payload.product;
 }
 
 /**
@@ -95,48 +58,49 @@ export async function createProduct(input: ProductInput): Promise<Product> {
  * Throws `ProductApiError` when the product cannot be loaded.
  */
 export async function fetchProduct(id: string): Promise<Product> {
-  const path = `/api/v1/products/${encodeURIComponent(id)}`;
-  const response = await getJson(path);
-
-  const payload = (await response.json().catch(() => null)) as
-    | (ApiErrorPayload & { product?: Product })
-    | null;
-
-  if (!response.ok || !payload?.product) {
-    throw new ProductApiError(
-      payload?.message ?? "The product could not be loaded.",
-      response.status,
+  try {
+    const payload = await apiFetch<{ product?: Product }>(
+      `/api/v1/products/${encodeURIComponent(id)}`,
     );
+    if (!payload.product) {
+      throw new ApiError("The product could not be loaded.", 404);
+    }
+    return payload.product;
+  } catch (error) {
+    throw asProductError(error);
   }
-
-  return payload.product;
 }
 
 /**
  * GET /api/v1/products — fetches products, newest first.
- * Optional category slug and name search filters.
+ * - `category` / `search`: shared filters,
+ * - `store`: public shop scoped to one store (id or slug),
+ * - `mine`: the signed-in manager's own store, including products that
+ *   are toggled off (requires a session; handled by the server).
  */
 export async function fetchProducts(params?: {
   category?: string;
   search?: string;
+  store?: string;
+  mine?: boolean;
 }): Promise<Product[]> {
-  const query = new URLSearchParams();
-  if (params?.category) query.set("category", params.category);
-  if (params?.search) query.set("search", params.search);
-  const suffix = query.toString() ? `?${query.toString()}` : "";
-
-  const response = await getJson(`/api/v1/products${suffix}`);
-
-  const payload = (await response.json().catch(() => null)) as
-    | (ApiErrorPayload & { products?: Product[] })
-    | null;
-
-  if (!response.ok || !payload?.products) {
-    throw new ProductApiError(
-      payload?.message ?? "Products could not be loaded.",
-      response.status,
+  try {
+    const payload = await apiFetch<{ products?: Product[] }>(
+      "/api/v1/products",
+      {
+        query: {
+          category: params?.category,
+          search: params?.search,
+          store: params?.store,
+          mine: params?.mine ? "1" : undefined,
+        },
+      },
     );
+    if (!payload.products) {
+      throw new ApiError("Products could not be loaded.", 500);
+    }
+    return payload.products;
+  } catch (error) {
+    throw asProductError(error);
   }
-
-  return payload.products;
 }

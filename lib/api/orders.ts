@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "@/lib/api/products";
+import { ApiError, apiFetch } from "@/lib/api/http";
 
 /** Payload accepted by POST /api/v1/orders (no prices - server computes). */
 export interface CreateOrderInput {
@@ -27,14 +27,65 @@ export interface OrderItem {
   subtotal: number;
 }
 
+/**
+ * Fulfillment status of an order. Mirrors `OrderStatus` in
+ * `orders.model.ts` — the store manager advances an order through these
+ * states; `paymentStatus` is tracked separately and never set here.
+ */
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "processing"
+  | "ready-for-delivery"
+  | "out-for-delivery"
+  | "delivered"
+  | "cancelled";
+
+/** Display labels for every fulfillment status. */
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  pending: "Pending",
+  confirmed: "Confirm",
+  processing: "Processing",
+  "ready-for-delivery": "Ready for Delivery",
+  "out-for-delivery": "Out for Delivery",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
+
+/** The statuses a manager can pick from in the actions select. */
+export const ORDER_STATUS_VALUES = Object.keys(
+  ORDER_STATUS_LABELS,
+) as OrderStatus[];
+
+/**
+ * Mirrors `ORDER_STATUS_TRANSITIONS` in the backend (which stays
+ * authoritative): which statuses may follow the current one. Used to
+ * offer only valid actions in the orders table.
+ */
+export const ORDER_STATUS_TRANSITIONS: Record<
+  OrderStatus,
+  readonly OrderStatus[]
+> = {
+  pending: ["confirmed", "cancelled"],
+  confirmed: ["processing", "cancelled"],
+  processing: ["ready-for-delivery", "cancelled"],
+  "ready-for-delivery": ["out-for-delivery", "cancelled"],
+  "out-for-delivery": ["delivered", "cancelled"],
+  delivered: [],
+  cancelled: [],
+};
+
 /** Order as serialized by the Express API. */
 export interface Order {
   _id: string;
+  /** Human-readable id shown in the dashboard (e.g. GB-9F2C11AB). */
+  orderNumber?: string;
   userId?: string | null;
   customerName: string;
   customerPhone: string;
   customerAddress: string;
   customerNotes?: string;
+  storeId?: string | null;
   items: OrderItem[];
   subtotal: number;
   discount: number;
@@ -43,64 +94,27 @@ export interface Order {
   currency: string;
   paymentMethod: "cod" | "stripe";
   paymentStatus: "unpaid" | "paid" | "failed" | "cancelled";
-  status: "pending" | "processing" | "delivered" | "cancelled";
+  status: OrderStatus;
   stripeSessionId?: string | null;
   paidAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
-interface ApiErrorPayload {
-  success?: boolean;
-  message?: string;
-}
-
 /** Error thrown when the orders API rejects a request. */
-export class OrderApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-  ) {
-    super(message);
+export class OrderApiError extends ApiError {
+  constructor(message: string, status: number) {
+    super(message, status);
     this.name = "OrderApiError";
   }
 }
 
-const parsePayload = async (
-  response: Response,
-): Promise<(ApiErrorPayload & { order?: Order }) | null> =>
-  (await response.json().catch(() => null)) as
-    | (ApiErrorPayload & { order?: Order })
-    | null;
-
-/**
- * Wraps a network-level failure (API not running, wrong host, blocked by
- * the browser's CORS policy…) with an actionable message instead of a
- * bare "Failed to fetch" when the order step cannot even be reached.
- */
-const networkError = (path: string, caught: unknown): OrderApiError => {
-  const detail =
-    caught instanceof Error && caught.message
-      ? caught.message
-      : "network error";
-  return new OrderApiError(
-    `Could not reach the GreenBasket API at ${API_BASE_URL}${path} (${detail}). ` +
-      "Start the backend with `npm run dev` inside greenbasket-server, then retry.",
-    0,
-  );
-};
-
-/** Performs a POST request, converting transport failures into OrderApiError. */
-const postJson = async (path: string, body: unknown): Promise<Response> => {
-  try {
-    return await fetch(`${API_BASE_URL}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  } catch (caught) {
-    throw networkError(path, caught);
-  }
+/** Normalises any thrown value into an `OrderApiError`. */
+const asOrderError = (error: unknown): OrderApiError => {
+  if (error instanceof OrderApiError) return error;
+  if (error instanceof ApiError) return new OrderApiError(error.message, error.status);
+  if (error instanceof Error) return new OrderApiError(error.message, 0);
+  return new OrderApiError("Something went wrong.", 0);
 };
 
 /**
@@ -109,17 +123,18 @@ const postJson = async (path: string, body: unknown): Promise<Response> => {
  * totals) so the Stripe session can be created for that order id.
  */
 export async function createOrder(input: CreateOrderInput): Promise<Order> {
-  const response = await postJson("/api/v1/orders", input);
-
-  const payload = await parsePayload(response);
-  if (!response.ok || !payload?.order) {
-    throw new OrderApiError(
-      payload?.message ?? "The order could not be placed.",
-      response.status,
-    );
+  try {
+    const payload = await apiFetch<{ order?: Order }>("/api/v1/orders", {
+      method: "POST",
+      body: input,
+    });
+    if (!payload.order) {
+      throw new ApiError("The order could not be placed.", 500);
+    }
+    return payload.order;
+  } catch (error) {
+    throw asOrderError(error);
   }
-
-  return payload.order;
 }
 
 /**
@@ -127,21 +142,64 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
  * Throws `OrderApiError` when the order cannot be loaded.
  */
 export async function fetchOrder(id: string): Promise<Order> {
-  const path = `/api/v1/orders/${encodeURIComponent(id)}`;
-  let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`);
-  } catch (caught) {
-    throw networkError(path, caught);
-  }
-
-  const payload = await parsePayload(response);
-  if (!response.ok || !payload?.order) {
-    throw new OrderApiError(
-      payload?.message ?? "The order could not be loaded.",
-      response.status,
+    const payload = await apiFetch<{ order?: Order }>(
+      `/api/v1/orders/${encodeURIComponent(id)}`,
     );
+    if (!payload.order) {
+      throw new ApiError("The order could not be loaded.", 404);
+    }
+    return payload.order;
+  } catch (error) {
+    throw asOrderError(error);
   }
+}
 
-  return payload.order;
+/**
+ * GET /api/v1/orders/store/me - the signed-in store manager's orders,
+ * newest first. Requires the manager session (attached by `apiFetch`).
+ * Optional free-text `search` (customer name/phone) and `status` filter.
+ */
+export async function fetchStoreOrders(params?: {
+  search?: string;
+  status?: OrderStatus;
+}): Promise<Order[]> {
+  try {
+    const payload = await apiFetch<{ orders?: Order[] }>(
+      "/api/v1/orders/store/me",
+      {
+        query: { search: params?.search, status: params?.status },
+      },
+    );
+    if (!payload.orders) {
+      throw new ApiError("Orders could not be loaded.", 500);
+    }
+    return payload.orders;
+  } catch (error) {
+    throw asOrderError(error);
+  }
+}
+
+/**
+ * PATCH /api/v1/orders/:id/status - moves an order to the next
+ * fulfillment status (manager only, own store only). The payment status
+ * is never changed by this call. Throws `OrderApiError` when the
+ * transition is not allowed.
+ */
+export async function updateOrderStatus(
+  id: string,
+  status: OrderStatus,
+): Promise<Order> {
+  try {
+    const payload = await apiFetch<{ order?: Order }>(
+      `/api/v1/orders/${encodeURIComponent(id)}/status`,
+      { method: "PATCH", body: { status } },
+    );
+    if (!payload.order) {
+      throw new ApiError("The order status could not be updated.", 500);
+    }
+    return payload.order;
+  } catch (error) {
+    throw asOrderError(error);
+  }
 }

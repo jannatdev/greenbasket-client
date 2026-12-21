@@ -1,18 +1,33 @@
-import { MoreHorizontal, Search, Users } from "lucide-react";
+"use client";
 
+import { useEffect, useMemo, useState } from "react";
+import { AlertTriangle, Search, UserCheck, UserX, Users } from "lucide-react";
+
+import {
+  fetchStoreManagers,
+  updateStoreManagerStatus,
+  type AdminManager,
+} from "@/lib/api/admin";
 import {
   DataTable,
   DataTableCard,
+  type DataTableColumn,
 } from "@/components/dashboard/data-table";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { TableSkeleton } from "@/components/dashboard/skeletons";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -21,69 +36,240 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toast } from "@/components/ui/toast";
 
-interface ManagerRow {
-  id: string;
-  name: string;
-  email: string;
-  store: string;
-  isActive: boolean;
-  joined: string;
-}
-
+/** Account status filter options (mirrors the API query values). */
 const STATUS_ITEMS: Record<string, string> = {
   all: "All statuses",
   active: "Active",
   inactive: "Inactive",
 };
 
-const MANAGER_COLUMNS = [
-  {
-    key: "name",
-    header: "Manager",
-    cell: (row: ManagerRow) => (
-      <span className="font-medium">{row.name}</span>
-    ),
-  },
-  { key: "email", header: "Email", cell: (row: ManagerRow) => row.email },
-  { key: "store", header: "Assigned store", cell: (row: ManagerRow) => row.store },
-  {
-    key: "status",
-    header: "Status",
-    cell: (row: ManagerRow) => (
-      <Badge variant={row.isActive ? "secondary" : "destructive"}>
-        {row.isActive ? "Active" : "Inactive"}
-      </Badge>
-    ),
-  },
-  { key: "joined", header: "Joined", cell: (row: ManagerRow) => row.joined },
-  {
-    key: "actions",
-    header: <span className="sr-only">Actions</span>,
-    className: "w-10",
-    cell: (row: ManagerRow) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={`Actions for ${row.name}`}
-          className="flex size-7 items-center justify-center rounded-md outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <MoreHorizontal aria-hidden="true" className="size-4" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem>View details</DropdownMenuItem>
-          <DropdownMenuItem>
-            {row.isActive ? "Deactivate" : "Activate"}
-          </DropdownMenuItem>
-          <DropdownMenuItem variant="destructive">
-            Remove manager
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    ),
-  },
-];
+/** Initials fallback for managers without a profile image. */
+const initialsOf = (name: string): string =>
+  name
+    .split(" ")
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "?";
 
+/** Registration date cell, e.g. "18 Dec 2026". */
+const formatDate = (value: string | null): string =>
+  value
+    ? new Date(value).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "—";
+
+/**
+ * Manage Store Managers — every row comes from
+ * `GET /api/v1/admin/managers` (server-side search/status filters) and
+ * status changes go through `PATCH /api/v1/admin/managers/:id/status`
+ * behind an AlertDialog confirmation.
+ */
 export default function AdminManagersPage() {
+  const [managers, setManagers] = useState<AdminManager[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  /** Bumped by the retry button to re-run the fetch below. */
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "active" | "inactive"
+  >("all");
+
+  // Manager waiting for the activate/deactivate confirmation dialog.
+  const [target, setTarget] = useState<AdminManager | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // Debounce the search box so typing does not fire a request per keystroke.
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const data = await fetchStoreManagers({
+          search: debouncedSearch || undefined,
+          status: statusFilter,
+        });
+        if (cancelled) return;
+        setManagers(data);
+        setError(null);
+      } catch (caught) {
+        if (cancelled) return;
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "Store managers could not be loaded.",
+        );
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedSearch, statusFilter, refreshKey]);
+
+  const retry = () => {
+    setLoading(true);
+    setError(null);
+    setRefreshKey((key) => key + 1);
+  };
+
+  const clearFilters = () => {
+    setSearch("");
+    setDebouncedSearch("");
+    setStatusFilter("all");
+  };
+
+  const hasFilters = debouncedSearch.length > 0 || statusFilter !== "all";
+
+  /** Applies the confirmed status change (server re-validates the id/role). */
+  const confirmStatusChange = async () => {
+    if (!target || saving) return;
+    const manager = target;
+    const nextActive = !manager.isActive;
+    setSaving(true);
+
+    try {
+      const updated = await updateStoreManagerStatus(manager.id, nextActive);
+      setTarget(null);
+      setManagers((prev) =>
+        prev.map((row) => (row.id === updated.id ? updated : row)),
+      );
+      // With an active status filter the row may no longer match — refetch.
+      if (statusFilter !== "all") setRefreshKey((key) => key + 1);
+      toast.add({
+        type: "success",
+        title: nextActive ? "Manager activated" : "Manager deactivated",
+        description: `${updated.name}'s account is now ${nextActive ? "active" : "inactive"}.`,
+      });
+    } catch (caught) {
+      toast.add({
+        type: "error",
+        title: "Could not update account status",
+        description:
+          caught instanceof Error
+            ? caught.message
+            : "Please try again in a moment.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const columns: DataTableColumn<AdminManager>[] = useMemo(
+    () => [
+      {
+        key: "manager",
+        header: "Manager",
+        className: "min-w-52",
+        cell: (manager) => (
+          <div className="flex items-center gap-3">
+            <Avatar>
+              {manager.image ? (
+                <AvatarImage src={manager.image} alt="" />
+              ) : null}
+              <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+                {initialsOf(manager.name)}
+              </AvatarFallback>
+            </Avatar>
+            <span className="font-medium">{manager.name}</span>
+          </div>
+        ),
+      },
+      {
+        key: "email",
+        header: "Email",
+        className: "min-w-52",
+        cell: (manager) => (
+          <span className="text-muted-foreground">{manager.email}</span>
+        ),
+      },
+      {
+        key: "store",
+        header: "Assigned store",
+        className: "min-w-40",
+        cell: (manager) =>
+          manager.storeName ? (
+            <span>{manager.storeName}</span>
+          ) : (
+            <span className="text-muted-foreground">Not assigned</span>
+          ),
+      },
+      {
+        key: "status",
+        header: "Status",
+        cell: (manager) => (
+          <Badge
+            variant="outline"
+            className={
+              manager.isActive
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600"
+                : "border-destructive/30 bg-destructive/10 text-destructive"
+            }
+          >
+            {manager.isActive ? "Active" : "Inactive"}
+          </Badge>
+        ),
+      },
+      {
+        key: "joined",
+        header: "Registered",
+        cell: (manager) => (
+          <span className="whitespace-nowrap text-sm">
+            {formatDate(manager.createdAt)}
+          </span>
+        ),
+      },
+      {
+        key: "actions",
+        header: <span className="sr-only">Actions</span>,
+        className: "w-32",
+        cell: (manager) =>
+          manager.isActive ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-1.5 text-destructive"
+              onClick={() => setTarget(manager)}
+            >
+              <UserX aria-hidden="true" className="size-3.5" />
+              Deactivate
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => setTarget(manager)}
+            >
+              <UserCheck aria-hidden="true" className="size-3.5" />
+              Activate
+            </Button>
+          ),
+      },
+    ],
+    [],
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -105,9 +291,19 @@ export default function AdminManagersPage() {
               placeholder="Search by name or email"
               aria-label="Search managers"
               className="pl-8"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
             />
           </div>
-          <Select items={STATUS_ITEMS} defaultValue="all">
+          <Select
+            items={STATUS_ITEMS}
+            value={statusFilter}
+            onValueChange={(value) =>
+              setStatusFilter(
+                (value as "all" | "active" | "inactive") ?? "all",
+              )
+            }
+          >
             <SelectTrigger aria-label="Filter by status" className="w-full sm:w-40">
               <SelectValue />
             </SelectTrigger>
@@ -121,24 +317,106 @@ export default function AdminManagersPage() {
           </Select>
         </div>
 
-        <DataTable
-          columns={MANAGER_COLUMNS}
-          rows={[] as ManagerRow[]}
-          rowKey={(row) => row.id}
-          className="min-w-[52rem]"
-          empty={{
-            icon: Users,
-            title: "No managers found",
-            description:
-              "Store managers who register on the platform will be listed here.",
-            action: (
-              <Button type="button" variant="outline" size="sm">
-                Clear filters
-              </Button>
-            ),
-          }}
-        />
+        {error && managers.length > 0 ? (
+          <div className="mb-3 flex flex-col gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-destructive">{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={retry}>
+              Retry
+            </Button>
+          </div>
+        ) : null}
+
+        {loading ? (
+          <TableSkeleton rows={5} columns={6} />
+        ) : error && managers.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 py-10 text-center">
+            <AlertTriangle
+              aria-hidden="true"
+              className="size-8 text-destructive"
+            />
+            <div className="grid gap-1">
+              <p className="font-medium">Could not load store managers</p>
+              <p className="max-w-md text-sm text-muted-foreground">{error}</p>
+            </div>
+            <button
+              type="button"
+              onClick={retry}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Try again
+            </button>
+          </div>
+        ) : (
+          <DataTable
+            columns={columns}
+            rows={managers}
+            rowKey={(manager) => manager.id}
+            className="min-w-[58rem]"
+            empty={{
+              icon: Users,
+              title: hasFilters ? "No managers found" : "No managers yet",
+              description: hasFilters
+                ? "No store manager matches the current search or status filter."
+                : "Store managers who register on the platform will be listed here.",
+              action: hasFilters ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={clearFilters}
+                >
+                  Clear filters
+                </Button>
+              ) : undefined,
+            }}
+          />
+        )}
       </DataTableCard>
+
+      {/* Confirmation before an account is activated/deactivated. */}
+      <AlertDialog
+        open={target !== null}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !saving) setTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {target?.isActive ? "Deactivate" : "Activate"} this account?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {target
+                ? target.isActive
+                  ? `${target.name} (${target.email}) will no longer be able to sign in as a store manager. You can reactivate the account at any time.`
+                  : `${target.name} (${target.email}) will be able to sign in and manage their assigned store again.`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={saving}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(event) => {
+                // Keep the dialog open until the API call finishes.
+                event.preventDefault();
+                void confirmStatusChange();
+              }}
+              disabled={saving}
+              className={
+                target?.isActive
+                  ? "bg-destructive text-white hover:bg-destructive/90"
+                  : undefined
+              }
+            >
+              {saving
+                ? "Saving…"
+                : target?.isActive
+                  ? "Deactivate"
+                  : "Activate"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

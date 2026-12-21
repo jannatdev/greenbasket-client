@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/dashboard/page-header";
-import { ProfileView } from "@/components/dashboard/profile-view";
+import { AdminProfileView } from "@/components/dashboard/admin-profile-view";
 
 export default function AdminProfilePage() {
   return (
@@ -8,7 +8,7 @@ export default function AdminProfilePage() {
         title="Profile"
         description="Manage your administrator account information and security settings."
       />
-      <ProfileView />
+      <AdminProfileView />
     </div>
   );
 }

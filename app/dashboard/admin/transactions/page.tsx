@@ -1,16 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Receipt, RefreshCw, Search } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, Receipt, Search } from "lucide-react";
 
+import {
+  fetchAdminTransactions,
+  type AdminTransaction,
+  type AdminTransactionList,
+} from "@/lib/api/admin";
 import {
   DataTable,
   DataTableCard,
+  type DataTableColumn,
 } from "@/components/dashboard/data-table";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { TableSkeleton } from "@/components/dashboard/skeletons";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -19,128 +25,113 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  type PaymentRecord,
-  fetchPayments,
-  PaymentApiError,
-} from "@/lib/api/payment";
 
-type TransactionStatus = PaymentRecord["status"];
-
-interface TransactionRow {
-  /** Full ids used by the search box. */
-  search: string;
-  transactionId: string;
-  orderId: string;
-  amount: string;
-  method: string;
-  status: TransactionStatus;
-  date: string;
-}
-
+/**
+ * Payment status filter options. The backend accepts `unpaid` as an
+ * alias of the payment schema's `pending` value, so the admin wording
+ * (Paid / Unpaid / Failed / Cancelled) maps onto real payment records.
+ */
 const STATUS_ITEMS: Record<string, string> = {
-  all: "All statuses",
+  all: "All Transactions",
   paid: "Paid",
-  pending: "Pending",
+  unpaid: "Unpaid",
   failed: "Failed",
   cancelled: "Cancelled",
 };
 
-const METHOD_LABELS: Record<PaymentRecord["method"], string> = {
-  stripe: "Stripe",
-  cod: "Cash on delivery",
+type StatusFilter =
+  | "all"
+  | "paid"
+  | "unpaid"
+  | "failed"
+  | "cancelled";
+
+/** Badge colours per payment status. */
+const STATUS_BADGE: Record<AdminTransaction["status"], string> = {
+  paid: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600",
+  pending: "border-border bg-muted text-muted-foreground",
+  failed: "border-destructive/30 bg-destructive/10 text-destructive",
+  cancelled: "border-destructive/30 bg-destructive/10 text-destructive",
 };
 
-const STATUS_LABELS: Record<TransactionStatus, string> = {
+/** Badge label shown to the admin (`pending` == unpaid record). */
+const STATUS_LABELS: Record<AdminTransaction["status"], string> = {
   paid: "Paid",
-  pending: "Pending",
+  pending: "Unpaid",
   failed: "Failed",
   cancelled: "Cancelled",
 };
 
-/** Shortens `pi_3Pxyz…` / Mongo ids so the table stays readable. */
+/** Amounts are stored in the payment's own currency (see payments schema). */
+const formatAmount = (amount: number, currency: string): string =>
+  currency.toLowerCase() === "bdt"
+    ? `৳${amount.toFixed(2)}`
+    : `$${amount.toFixed(2)}`;
+
+/** Payment date cell, e.g. "18 Dec 2026, 14:05". */
+const formatDate = (value: string): string =>
+  new Date(value).toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+/** Shortens long ids so the table stays readable (full value on hover). */
 const shortId = (value: string): string =>
   value.length > 18 ? `${value.slice(0, 14)}…` : value;
 
-const toRow = (payment: PaymentRecord): TransactionRow => ({
-  search: [payment.id, payment.transactionId, payment.orderId]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase(),
-  transactionId: payment.transactionId ?? payment.id,
-  orderId: payment.orderId,
-  amount: `$${payment.amount.toFixed(2)}`,
-  method: METHOD_LABELS[payment.method] ?? payment.method,
-  status: payment.status,
-  date: new Date(payment.createdAt).toLocaleString(),
-});
+const PAGE_SIZE = 10;
 
-const TRANSACTION_COLUMNS = [
-  {
-    key: "transaction",
-    header: "Transaction",
-    cell: (row: TransactionRow) => (
-      <span className="font-medium" title={row.transactionId}>
-        {shortId(row.transactionId)}
-      </span>
-    ),
-  },
-  {
-    key: "order",
-    header: "Order",
-    cell: (row: TransactionRow) => (
-      <span title={row.orderId}>{shortId(row.orderId)}</span>
-    ),
-  },
-  { key: "amount", header: "Amount", cell: (row: TransactionRow) => row.amount },
-  { key: "method", header: "Method", cell: (row: TransactionRow) => row.method },
-  {
-    key: "status",
-    header: "Status",
-    cell: (row: TransactionRow) => (
-      <Badge
-        variant={
-          row.status === "paid"
-            ? "secondary"
-            : row.status === "failed" || row.status === "cancelled"
-              ? "destructive"
-              : "outline"
-        }
-      >
-        {STATUS_LABELS[row.status]}
-      </Badge>
-    ),
-  },
-  { key: "date", header: "Date", cell: (row: TransactionRow) => row.date },
-];
-
+/**
+ * Manage Transactions — rows are loaded from
+ * `GET /api/v1/admin/transactions` with the status filter, search and
+ * pagination applied server-side (never filtered only in the browser).
+ */
 export default function AdminTransactionsPage() {
-  const [payments, setPayments] = useState<TransactionRow[]>([]);
+  const [result, setResult] = useState<AdminTransactionList | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<"all" | TransactionStatus>("all");
   /** Bumped by the retry button to re-run the fetch below. */
-  const [reloadToken, setReloadToken] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [status, setStatus] = useState<StatusFilter>("all");
+  const [page, setPage] = useState(1);
+
+  // Debounce the search box so typing does not fire a request per
+  // keystroke; a new term also restarts from the first page.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     let cancelled = false;
 
-    // The first await runs before any setState, so the effect body itself
-    // stays free of synchronous state updates.
     void (async () => {
       try {
-        const records = await fetchPayments();
+        const data = await fetchAdminTransactions({
+          status: status === "all" ? undefined : status,
+          search: debouncedSearch || undefined,
+          page,
+          limit: PAGE_SIZE,
+        });
         if (cancelled) return;
-        setPayments(records.map(toRow));
+        setResult(data);
         setError(null);
       } catch (caught) {
         if (cancelled) return;
-        setPayments([]);
+        setResult(null);
         setError(
-          caught instanceof PaymentApiError
+          caught instanceof Error
             ? caught.message
-            : "Transactions could not be loaded. Please try again.",
+            : "Transactions could not be loaded.",
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -150,21 +141,95 @@ export default function AdminTransactionsPage() {
     return () => {
       cancelled = true;
     };
-  }, [reloadToken]);
+  }, [debouncedSearch, status, page, refreshKey]);
 
   const retry = () => {
     setLoading(true);
-    setReloadToken((token) => token + 1);
+    setError(null);
+    setRefreshKey((key) => key + 1);
   };
 
-  const rows = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return payments.filter(
-      (row) =>
-        (status === "all" || row.status === status) &&
-        (needle.length === 0 || row.search.includes(needle)),
-    );
-  }, [payments, query, status]);
+  const clearFilters = () => {
+    setSearch("");
+    setDebouncedSearch("");
+    setStatus("all");
+  };
+
+  const hasFilters = debouncedSearch.length > 0 || status !== "all";
+  const rows = useMemo(() => result?.items ?? [], [result]);
+  const totalPages = result?.totalPages ?? 1;
+  const total = result?.total ?? 0;
+
+  const columns: DataTableColumn<AdminTransaction>[] = useMemo(
+    () => [
+      {
+        key: "transaction",
+        header: "Transaction ID",
+        className: "min-w-52",
+        cell: (transaction) => (
+          <span
+            className="font-medium"
+            title={transaction.transactionId}
+          >
+            {shortId(transaction.transactionId)}
+          </span>
+        ),
+      },
+      {
+        key: "order",
+        header: "Order Number",
+        cell: (transaction) => (
+          <span className="tabular-nums">{transaction.orderNumber}</span>
+        ),
+      },
+      {
+        key: "customer",
+        header: "Customer",
+        className: "min-w-48",
+        cell: (transaction) => (
+          <div className="flex flex-col">
+            <span className="font-medium">{transaction.customerName}</span>
+            {transaction.customerEmail ? (
+              <span className="text-xs text-muted-foreground">
+                {transaction.customerEmail}
+              </span>
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        key: "amount",
+        header: "Amount",
+        cell: (transaction) => (
+          <span className="font-medium tabular-nums">
+            {formatAmount(transaction.amount, transaction.currency)}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        header: "Payment Status",
+        cell: (transaction) => (
+          <Badge
+            variant="outline"
+            className={STATUS_BADGE[transaction.status]}
+          >
+            {STATUS_LABELS[transaction.status]}
+          </Badge>
+        ),
+      },
+      {
+        key: "date",
+        header: "Payment Date",
+        cell: (transaction) => (
+          <span className="whitespace-nowrap text-sm">
+            {formatDate(transaction.paymentDate)}
+          </span>
+        ),
+      },
+    ],
+    [],
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -175,7 +240,7 @@ export default function AdminTransactionsPage() {
 
       <DataTableCard
         title="All transactions"
-        description="Stripe checkouts recorded by the backend after verification."
+        description="Payments recorded by the backend after verification, newest first."
       >
         <div className="flex flex-col gap-3 pt-1 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-xs">
@@ -187,21 +252,20 @@ export default function AdminTransactionsPage() {
               placeholder="Search transaction or order ID"
               aria-label="Search transactions"
               className="pl-8"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
             />
           </div>
           <Select
             items={STATUS_ITEMS}
             value={status}
-            onValueChange={(value) =>
-              setStatus((value as "all" | TransactionStatus) ?? "all")
-            }
+            onValueChange={(value) => {
+              // New filter always restarts from the first page.
+              setStatus((value as StatusFilter) ?? "all");
+              setPage(1);
+            }}
           >
-            <SelectTrigger
-              aria-label="Filter by status"
-              className="w-full sm:w-44"
-            >
+            <SelectTrigger aria-label="Filter by status" className="w-full sm:w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -216,28 +280,87 @@ export default function AdminTransactionsPage() {
 
         {loading ? (
           <TableSkeleton rows={5} columns={6} />
+        ) : error ? (
+          <div className="flex flex-col items-center gap-3 py-10 text-center">
+            <AlertTriangle
+              aria-hidden="true"
+              className="size-8 text-destructive"
+            />
+            <div className="grid gap-1">
+              <p className="font-medium">Could not load transactions</p>
+              <p className="max-w-md text-sm text-muted-foreground">{error}</p>
+            </div>
+            <button
+              type="button"
+              onClick={retry}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Try again
+            </button>
+          </div>
         ) : (
-          <DataTable
-            columns={TRANSACTION_COLUMNS}
-            rows={rows}
-            rowKey={(row) => `${row.transactionId}-${row.orderId}`}
-            className="min-w-[52rem]"
-            empty={{
-              icon: Receipt,
-              title: error
-                ? "Transactions could not be loaded"
-                : "No transactions found",
-              description:
-                error ??
-                "Verified payments will appear here once customers start checking out.",
-              action: error ? (
-                <Button type="button" variant="outline" onClick={retry}>
-                  <RefreshCw aria-hidden="true" className="size-4" />
-                  Try again
-                </Button>
-              ) : undefined,
-            }}
-          />
+          <>
+            <DataTable
+              columns={columns}
+              rows={rows}
+              rowKey={(transaction) => transaction.id}
+              className="min-w-[60rem]"
+              empty={{
+                icon: Receipt,
+                title: hasFilters
+                  ? "No transactions found"
+                  : "No transactions yet",
+                description: hasFilters
+                  ? "No payment matches the current search or status filter."
+                  : "Verified payments will appear here once customers start checking out.",
+                action: hasFilters ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={clearFilters}
+                  >
+                    Clear filters
+                  </Button>
+                ) : undefined,
+              }}
+            />
+
+            {totalPages > 1 ? (
+              <div className="flex flex-col items-center justify-between gap-3 pt-4 sm:flex-row">
+                <p className="text-sm text-muted-foreground">
+                  Showing page {page} of {totalPages} · {total} transaction
+                  {total === 1 ? "" : "s"}
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="gap-1"
+                    disabled={page <= 1}
+                    onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  >
+                    <ChevronLeft aria-hidden="true" className="size-4" />
+                    Previous
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="gap-1"
+                    disabled={page >= totalPages}
+                    onClick={() =>
+                      setPage((current) => Math.min(totalPages, current + 1))
+                    }
+                  >
+                    Next
+                    <ChevronRight aria-hidden="true" className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+          </>
         )}
       </DataTableCard>
     </div>

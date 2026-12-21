@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { AdminRouteGuard } from "@/components/dashboard/admin-route-guard";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 
 export const metadata: Metadata = {
@@ -15,5 +16,9 @@ export default function AdminDashboardLayout({
 }: {
   children: ReactNode;
 }) {
-  return <DashboardShell slug="admin">{children}</DashboardShell>;
+  return (
+    <AdminRouteGuard>
+      <DashboardShell slug="admin">{children}</DashboardShell>
+    </AdminRouteGuard>
+  );
 }

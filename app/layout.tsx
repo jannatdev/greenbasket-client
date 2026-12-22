@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { Toaster } from "@/components/ui/toast";
+import AIAssistant from "@/components/ai/aiAssistance";
 import { AuthProvider } from "@/contexts/auth-context";
 import { CartProvider } from "@/contexts/cart-context";
 
@@ -35,6 +37,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
           <CartProvider>
             <main className="flex-1">{children}</main>
+            {/* Floating AI grocery assistant — mounted once for the whole
+                site (it hides itself on the login/register pages), inside
+                the providers so product cards can use the shared cart.
+                It reads `usePathname`, so it streams in behind Suspense
+                (same pattern as navbar.tsx) and keeps routes prerenderable. */}
+            <Suspense fallback={null}>
+              <AIAssistant />
+            </Suspense>
           </CartProvider>
         </AuthProvider>
         <Toaster />

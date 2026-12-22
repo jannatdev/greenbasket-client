@@ -1,0 +1,524 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowLeftRight,
+  Bot,
+  ClipboardList,
+  HeartPulse,
+  PiggyBank,
+  RotateCcw,
+  Scale,
+  Send,
+  Sparkles,
+  UtensilsCrossed,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+
+import { AiProductCard } from "@/components/ai/ai-product-card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "@/components/ui/toast";
+import { useAuth } from "@/contexts/auth-context";
+import { askAiChat, type AiChatHistoryEntry } from "@/lib/api/ai";
+import { ApiError } from "@/lib/api/http";
+import { loginUrlFor } from "@/lib/auth-redirect";
+import type { Product } from "@/lib/types";
+import { cn } from "cn";
+
+/** One row of the conversation (a failed turn carries its retry data). */
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  /** Product cards the server verified against MongoDB. */
+  recommendations?: Product[];
+  /** Set when this turn could not be delivered — shows Retry. */
+  failed?: boolean;
+  /** Original customer text of a failed turn, re-sent on Retry. */
+  retryText?: string;
+  /** Context used for the failed turn, replayed verbatim on Retry. */
+  retryHistory?: AiChatHistoryEntry[];
+  /** Set on 401 — offers a sign-in link instead of a blind retry. */
+  signInHref?: string;
+}
+
+const WELCOME_MESSAGE: ChatMessage = {
+  id: "welcome",
+  role: "assistant",
+  content:
+    "Hello! I'm your GreenBasket AI Assistant. Ask me anything about groceries — I can recommend products from our live catalogue, build weekly shopping lists, suggest meal ingredients, find alternatives and explain units and quantities.",
+};
+
+/** One clickable starter prompt on the welcome screen. */
+interface Suggestion {
+  /** Short label shown on the chip. */
+  label: string;
+  /** Lucide icon rendered next to the label. */
+  icon: LucideIcon;
+  /** The predefined question sent to the Gemini backend on click. */
+  prompt: string;
+}
+
+/**
+ * Quick questions shown only while the conversation is empty (the first
+ * sent message hides them for good). They are question prompts only —
+ * every answer is generated live by the backend from the real MongoDB
+ * catalogue; nothing here is a canned reply.
+ */
+const SUGGESTIONS: Suggestion[] = [
+  {
+    label: "Weekly Shopping List",
+    icon: ClipboardList,
+    prompt:
+      "Create a weekly grocery shopping list for a family of four, grouped by category, using only products from your catalogue.",
+  },
+  {
+    label: "Healthy Grocery Recommendations",
+    icon: HeartPulse,
+    prompt:
+      "Recommend healthy grocery products from your catalogue for a balanced diet and explain why each one is a good choice.",
+  },
+  {
+    label: "Budget-Friendly Shopping",
+    icon: PiggyBank,
+    prompt:
+      "I am on a tight budget. Recommend the best-value products in your catalogue with their prices.",
+  },
+  {
+    label: "Meal-Based Suggestions",
+    icon: UtensilsCrossed,
+    prompt:
+      "Suggest the groceries I need for breakfast, lunch, dinner and snacks, using available products from your catalogue.",
+  },
+  {
+    label: "Product Alternatives",
+    icon: ArrowLeftRight,
+    prompt:
+      "Suggest suitable alternatives from your catalogue when a product is unavailable or out of stock, and explain why each alternative fits.",
+  },
+  {
+    label: "Units and Quantities",
+    icon: Scale,
+    prompt:
+      "Help me understand grocery units and quantities — when should I buy in grams, kilograms, liters or pieces, and how much is enough?",
+  },
+];
+
+/** Local message id generator (no server round-trip needed). */
+let messageSeq = 0;
+const nextId = (): string => `msg-${++messageSeq}-${Date.now()}`;
+
+/**
+ * Short, customer-safe failure texts. `ApiError` already carries the
+ * server's friendly message; only the raw network failure (status 0)
+ * gets its own wording — no stack traces or API details, ever.
+ */
+const friendlyError = (error: unknown): string => {
+  if (error instanceof ApiError) {
+    if (error.status === 0) {
+      return "I can't reach the GreenBasket server right now. Check that the backend is running, then retry.";
+    }
+    return error.message;
+  }
+  return "Something went wrong while talking to the assistant. Please retry.";
+};
+
+/**
+ * Floating AI grocery assistant for the whole site.
+ *
+ * Mounted once in `app/layout.tsx` (inside the auth + cart providers, so
+ * product cards can add to the shared cart) and hidden on the login and
+ * registration pages. All model calls go through the Express endpoint —
+ * the Gemini key stays on the server.
+ */
+export default function AIAssistant() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, isPending } = useAuth();
+  const reduceMotion = useReducedMotion();
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Never show the assistant on the auth pages.
+  const hiddenOnAuthPage = pathname === "/login" || pathname === "/register";
+
+  // Keep the newest message (and the typing indicator) in view.
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container) return;
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: "smooth",
+    });
+  }, [messages, loading, isOpen]);
+
+  /** Conversation turns sent as context (welcome + failed rows excluded). */
+  const buildHistory = (list: ChatMessage[]): AiChatHistoryEntry[] =>
+    list
+      .filter((message) => message.id !== WELCOME_MESSAGE.id && !message.failed)
+      .map((message) => ({
+        role: message.role,
+        content: message.content,
+      }));
+
+  /** Delivers one message and appends the assistant's reply (or a retry row). */
+  const deliver = async (
+    text: string,
+    history: AiChatHistoryEntry[],
+  ): Promise<void> => {
+    setLoading(true);
+
+    try {
+      const data = await askAiChat(text, history);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: nextId(),
+          role: "assistant",
+          content: data.reply,
+          ...(data.recommendations.length > 0
+            ? { recommendations: data.recommendations }
+            : {}),
+        },
+      ]);
+    } catch (error) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: nextId(),
+          role: "assistant",
+          content: friendlyError(error),
+          failed: true,
+          retryText: text,
+          retryHistory: history,
+          ...(error instanceof ApiError && error.status === 401
+            ? { signInHref: loginUrlFor(pathname) }
+            : {}),
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /** Sends a new customer message (from the input or a suggestion chip). */
+  const send = (rawText: string): void => {
+    const text = rawText.trim();
+    if (!text || loading) return;
+
+    // Signed-out visitors get the app's standard sign-in flow instead
+    // of a silent no-op (same pattern as the shop's Add to Cart).
+    if (!user) {
+      if (isPending) return;
+      toast.add({
+        type: "info",
+        title: "Sign in required",
+        description: "Please sign in to chat with the AI assistant.",
+      });
+      router.push(loginUrlFor(pathname));
+      return;
+    }
+
+    // Snapshot the context before the optimistic user row lands.
+    const history = buildHistory(messages);
+
+    setMessages((prev) => [
+      ...prev,
+      { id: nextId(), role: "user", content: text },
+    ]);
+    setInput("");
+    void deliver(text, history);
+  };
+
+  /** Re-sends a failed turn with its original context. */
+  const retry = (text: string, history: AiChatHistoryEntry[]): void => {
+    if (loading) return;
+    setMessages((prev) => prev.filter((message) => !message.failed));
+    void deliver(text, history);
+  };
+
+  if (hiddenOnAuthPage) return null;
+
+  return (
+    <>
+      {/* Floating trigger — hidden while the window is open. */}
+      <AnimatePresence>
+        {!isOpen ? (
+          <motion.div
+            key="ai-fab"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            className="fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6"
+          >
+            <Button
+              onClick={() => setIsOpen(true)}
+              aria-label="Open the GreenBasket AI assistant"
+              className="size-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
+            >
+              <Sparkles aria-hidden="true" className="size-6" />
+            </Button>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      {/* Chat window — full width on phones, anchored card on desktop. */}
+      <AnimatePresence>
+        {isOpen ? (
+          <motion.div
+            key="ai-window"
+            role="dialog"
+            aria-label="GreenBasket AI Assistant"
+            initial={
+              reduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 16, scale: 0.97 }
+            }
+            animate={
+              reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }
+            }
+            exit={
+              reduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 16, scale: 0.97 }
+            }
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="fixed bottom-4 left-4 right-4 z-50 flex h-[min(36rem,calc(100dvh-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:bottom-6 sm:left-auto sm:right-6 sm:w-[23rem]"
+          >
+            {/* Header: icon, title, online status, close. */}
+            <div className="flex shrink-0 items-center gap-3 border-b border-border bg-primary px-4 py-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
+                <Bot aria-hidden="true" className="size-5 text-primary-foreground" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-primary-foreground">
+                  GreenBasket AI Assistant
+                </p>
+                <p className="flex items-center gap-1.5 text-xs text-primary-foreground/85">
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 animate-pulse rounded-full bg-emerald-400"
+                  />
+                  Online · grocery help
+                </p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Close the assistant"
+                onClick={() => setIsOpen(false)}
+                className="text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
+              >
+                <X aria-hidden="true" className="size-4" />
+              </Button>
+            </div>
+
+            {/* Conversation: welcome, turns, product cards, retries. */}
+            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+              <div className="flex flex-col gap-3">
+                {messages.map((message) => (
+                  <motion.div
+                    key={message.id}
+                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.15, ease: "easeOut" }}
+                    className="flex flex-col gap-2"
+                  >
+                    {message.role === "user" ? (
+                      <div className="flex justify-end">
+                        <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-sm leading-relaxed text-primary-foreground">
+                          {message.content}
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-start gap-2">
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted">
+                            <Bot aria-hidden="true" className="size-4 text-primary" />
+                          </span>
+                          <div
+                            className={cn(
+                              "max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm px-3.5 py-2 text-sm leading-relaxed",
+                              message.failed
+                                ? "bg-destructive/10 text-destructive"
+                                : "bg-muted text-foreground",
+                            )}
+                          >
+                            {message.content}
+                          </div>
+                        </div>
+
+                        {/* DB-verified product cards for this answer. */}
+                        {message.recommendations &&
+                        message.recommendations.length > 0 ? (
+                          <div className="flex flex-col gap-2 pl-9">
+                            {message.recommendations.map((product) => (
+                              <AiProductCard
+                                key={product._id}
+                                product={product}
+                              />
+                            ))}
+                          </div>
+                        ) : null}
+
+                        {/* Failed turn → retry (or sign in on 401). */}
+                        {message.failed ? (
+                          <div className="flex items-center gap-2 pl-9">
+                            <Button
+                              onClick={() =>
+                                message.retryText !== undefined &&
+                                retry(
+                                  message.retryText,
+                                  message.retryHistory ?? [],
+                                )
+                              }
+                              variant="outline"
+                              size="sm"
+                              className="gap-1.5"
+                            >
+                              <RotateCcw aria-hidden="true" className="size-3.5" />
+                              Retry
+                            </Button>
+                            {message.signInHref ? (
+                              <Button
+                                render={<Link href={message.signInHref} />}
+                                variant="ghost"
+                                size="sm"
+                              >
+                                Sign in
+                              </Button>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </>
+                    )}
+                  </motion.div>
+                ))}
+
+                {/* Animated typing indicator while Gemini answers. */}
+                {loading ? (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="flex items-start gap-2"
+                  >
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted">
+                      <Bot aria-hidden="true" className="size-4 text-primary" />
+                    </span>
+                    <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-sm bg-muted px-3.5 py-3">
+                      {[0, 1, 2].map((dot) => (
+                        <motion.span
+                          key={dot}
+                          className="size-1.5 rounded-full bg-muted-foreground"
+                          animate={
+                            reduceMotion
+                              ? { opacity: 0.6 }
+                              : { opacity: [0.3, 1, 0.3] }
+                          }
+                          transition={{
+                            duration: 1,
+                            repeat: Infinity,
+                            delay: dot * 0.15,
+                            ease: "easeInOut",
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </motion.div>
+                ) : null}
+
+                {/* Quick questions — only while the conversation is
+                    empty; the first sent message hides them for good. */}
+                {messages.length === 1 && !loading ? (
+                  <div className="flex flex-col gap-2 pl-9">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Quick questions
+                    </p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {SUGGESTIONS.map(({ label, icon: Icon, prompt }) => (
+                        <Button
+                          key={label}
+                          onClick={() => send(prompt)}
+                          variant="outline"
+                          size="sm"
+                          className="h-auto justify-start gap-2 rounded-xl px-2.5 py-2 text-left whitespace-normal"
+                        >
+                          <Icon
+                            aria-hidden="true"
+                            className="size-4 shrink-0 text-primary"
+                          />
+                          <span className="text-xs font-medium leading-snug">
+                            {label}
+                          </span>
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Composer: Enter or the send button; sign-in CTA for guests. */}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                send(input);
+              }}
+              className="shrink-0 border-t border-border bg-background px-3 py-3"
+            >
+              {user || isPending ? (
+                <div className="flex items-center gap-2">
+                  <Input
+                    value={input}
+                    onChange={(event) => setInput(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (
+                        event.key === "Enter" &&
+                        !event.nativeEvent.isComposing
+                      ) {
+                        event.preventDefault();
+                        send(input);
+                      }
+                    }}
+                    placeholder="Ask about groceries…"
+                    disabled={loading || isPending}
+                    maxLength={1000}
+                    aria-label="Message the AI assistant"
+                    className="h-10 rounded-xl"
+                  />
+                  <Button
+                    type="submit"
+                    size="icon"
+                    disabled={loading || !input.trim()}
+                    aria-label="Send message"
+                    className="size-10 shrink-0 rounded-xl"
+                  >
+                    <Send aria-hidden="true" className="size-4" />
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  render={<Link href={loginUrlFor(pathname)} />}
+                  className="w-full rounded-xl"
+                >
+                  Sign in to chat with the assistant
+                </Button>
+              )}
+            </form>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </>
+  );
+}

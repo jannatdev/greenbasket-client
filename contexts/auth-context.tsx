@@ -6,11 +6,14 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
+  useState,
   type ReactNode,
 } from "react";
 
-import { setSessionToken } from "@/lib/api/http";
+import { ApiError } from "@/lib/api/http";
 import { authClient } from "@/lib/auth.client";
+import { exchangeSession, fetchMe, logout } from "@/lib/api/auth";
 import type { AuthUser, UserRole } from "@/lib/types";
 
 interface AuthContextValue {
@@ -18,15 +21,15 @@ interface AuthContextValue {
   /** True while the session request is still in flight. */
   isPending: boolean;
   signOut: () => Promise<void>;
-  /** Refreshes the Better Auth session after profile updates. */
+  /** Re-reads the session after profile updates. */
   refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-/** Maps a Better Auth session user onto the navbar's AuthUser shape. */
+/** Maps the API profile onto the navbar's AuthUser shape. */
 function toAuthUser(
-  sessionUser:
+  profile:
     | {
         id?: string;
         name?: string | null;
@@ -38,55 +41,112 @@ function toAuthUser(
     | null
     | undefined,
 ): AuthUser | null {
-  if (!sessionUser?.id && !sessionUser?.email && !sessionUser?.name) return null;
+  if (!profile?.id && !profile?.email && !profile?.name) return null;
 
   const role: UserRole =
-    sessionUser.role === "store-manager" || sessionUser.role === "admin"
-      ? sessionUser.role
+    profile.role === "store-manager" || profile.role === "admin"
+      ? profile.role
       : "normal-user";
 
   return {
-    id: sessionUser.id,
-    name: sessionUser.name?.trim() || sessionUser.email?.split("@")[0] || "User",
-    email: sessionUser.email ?? undefined,
+    id: profile.id,
+    name: profile.name?.trim() || profile.email?.split("@")[0] || "User",
+    email: profile.email ?? undefined,
     image:
-      typeof sessionUser.image === "string" && sessionUser.image.trim()
-        ? sessionUser.image.trim()
+      typeof profile.image === "string" && profile.image.trim()
+        ? profile.image.trim()
         : undefined,
     phone:
-      typeof sessionUser.phone === "string" && sessionUser.phone.trim()
-        ? sessionUser.phone.trim()
+      typeof profile.phone === "string" && profile.phone.trim()
+        ? profile.phone.trim()
         : undefined,
     role,
   };
 }
 
 /**
- * Bridges the Better Auth session (lib/auth.client.ts) into the navbar.
- * The navbar switches between its before-login / after-login variants
- * based on this state.
+ * The app's session source: a JWT (httpOnly `accessToken` cookie set by
+ * `POST /api/v1/auth/login` or the Google session exchange), loaded via
+ * `GET /api/v1/auth/me`.
+ *
+ * When no JWT exists, a live Better Auth session (Google sign-in) is
+ * exchanged for one, so every sign-in method ends up with the same JWT
+ * session the rest of the API verifies.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { data, isPending, refetch } = authClient.useSession();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  /** The JWT lookup has finished at least once. */
+  const [jwtChecked, setJwtChecked] = useState(false);
+  /** The Better Auth exchange attempt has finished (only matters signed out). */
+  const [baChecked, setBaChecked] = useState(false);
+  /** Invalidates in-flight lookups when a newer one starts (or on sign-out). */
+  const lookupIdRef = useRef(0);
 
-  const user = toAuthUser(data?.user);
-  const sessionToken = data?.session?.token ?? null;
+  const loadSession = useCallback(async (): Promise<void> => {
+    const id = ++lookupIdRef.current;
+    const alive = () => id === lookupIdRef.current;
 
-  // Keep the module-level token cache aligned immediately so child
-  // mount effects triggered after session resolution include Bearer auth.
-  setSessionToken(sessionToken);
+    // 1) The JWT session — cookie or Bearer, verified server-side.
+    try {
+      const profile = await fetchMe();
+      if (!alive()) return;
+      setUser(toAuthUser(profile));
+      setJwtChecked(true);
+      return;
+    } catch (error) {
+      if (!alive()) return;
+      if (!(error instanceof ApiError) || error.status !== 401) {
+        // Network/5xx problems are logged, not shown as "signed out" errors.
+        console.warn("[auth] session lookup failed:", error);
+      }
+      setUser(null);
+      setJwtChecked(true);
+    }
+
+    // 2) Signed out — check for a Better Auth session (Google sign-in)
+    //    and exchange it for a JWT so the identities converge.
+    try {
+      const { data } = await authClient.getSession();
+      if (!alive()) return;
+      const betterAuthToken = data?.session?.token;
+      if (betterAuthToken) {
+        const profile = await exchangeSession(betterAuthToken);
+        if (!alive()) return;
+        setUser(toAuthUser(profile));
+      }
+    } catch (error) {
+      if (alive()) console.warn("[auth] session exchange failed:", error);
+    } finally {
+      if (alive()) setBaChecked(true);
+    }
+  }, []);
 
   useEffect(() => {
-    setSessionToken(sessionToken);
-  }, [sessionToken]);
+    void (async () => {
+      await loadSession();
+    })();
+  }, [loadSession]);
 
   const signOut = useCallback(async () => {
-    await authClient.signOut();
+    // Invalidate any in-flight lookup so it cannot re-apply a stale user.
+    lookupIdRef.current += 1;
+    setUser(null);
+    setJwtChecked(true);
+    setBaChecked(true);
+
+    await logout(); // clears the JWT cookie + local Bearer token
+    try {
+      await authClient.signOut(); // ends the Better Auth session (Google)
+    } catch {
+      // No Better Auth session to end — the JWT is already cleared.
+    }
   }, []);
 
   const refreshSession = useCallback(async () => {
-    await refetch();
-  }, [refetch]);
+    await loadSession();
+  }, [loadSession]);
+
+  const isPending = !jwtChecked || (user === null && !baChecked);
 
   const value = useMemo(
     () => ({ user, isPending, signOut, refreshSession }),

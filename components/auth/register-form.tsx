@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth.client";
+import { logout, register } from "@/lib/api/auth";
 import { loginUrlFor, readRedirectParam } from "@/lib/auth-redirect";
 import { toast } from "@/components/ui/toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -45,10 +46,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { GoogleIcon } from "@/components/auth/google-icon";
-import {
-  describeSignUpError,
-  describeSocialError,
-} from "@/components/auth/auth-errors";
+import { describeSocialError } from "@/components/auth/auth-errors";
 
 type RegisterRole = "normal-user" | "store-manager";
 type FieldName = "name" | "email" | "password";
@@ -220,22 +218,16 @@ export function RegisterForm({ googleEnabled = false }: { googleEnabled?: boolea
 
     setSubmitting(true);
     try {
-      const { error } = await authClient.signUp.email({
+      // JWT sign-up — creates a normal-user / store-manager account.
+      // The form keeps its "log in to continue" flow, so no session is
+      // established here (the server does not set the cookie).
+      await register({
         name: name.trim(),
         email: email.trim(),
         password,
         role,
         ...(photoUrl ? { image: photoUrl } : {}),
       });
-
-      if (error) {
-        toast.add({
-          type: "error",
-          title: "Registration failed",
-          description: describeSignUpError(error),
-        });
-        return;
-      }
 
       toast.add({
         type: "success",
@@ -249,7 +241,10 @@ export function RegisterForm({ googleEnabled = false }: { googleEnabled?: boolea
       toast.add({
         type: "error",
         title: "Registration failed",
-        description: describeSignUpError(error),
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : "Registration failed. Please try again.",
       });
     } finally {
       setSubmitting(false);
@@ -271,6 +266,10 @@ export function RegisterForm({ googleEnabled = false }: { googleEnabled?: boolea
 
     setGoogleLoading(true);
     try {
+      // Drop any stale JWT session first, so the Google account that
+      // comes back is the one signed in after the exchange.
+      await logout();
+
       const { data, error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/",

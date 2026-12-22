@@ -1,10 +1,11 @@
 /**
  * Shared transport for every Express API call:
  * - one base URL for the backend,
- * - the Better Auth session token attached as `Authorization: Bearer …`
- *   (set once from the auth context, so no call site has to thread it),
- * - `credentials: "include"` so the session cookie is sent as a fallback
- *   (the server accepts either proof of a live session),
+ * - the JWT session token attached as `Authorization: Bearer …`
+ *   (set once by `lib/api/auth.ts` on login/exchange, so no call site
+ *   has to thread it),
+ * - `credentials: "include"` so the httpOnly `accessToken` cookie is
+ *   sent as the persistent session (the server accepts either proof),
  * - consistent JSON error handling with an actionable network message.
  */
 
@@ -12,12 +13,13 @@
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-/** Better Auth session token currently signed in (module-level cache). */
+/** JWT session token currently signed in (module-level cache). */
 let sessionToken: string | null = null;
 
 /**
- * Stores/clears the session token used on subsequent API requests.
- * Called from `contexts/auth-context.tsx` whenever the session changes.
+ * Stores/clears the JWT used on subsequent API requests as
+ * `Authorization: Bearer`. Called from `lib/api/auth.ts` on
+ * login/session-exchange and cleared on logout.
  */
 export function setSessionToken(token: string | null): void {
   sessionToken = token;
@@ -52,7 +54,7 @@ export interface ApiFetchOptions {
   query?: Record<string, string | number | boolean | undefined | null>;
   signal?: AbortSignal;
   /**
-   * Attach the Better Auth session token / cookie (default `true`).
+   * Attach the session token / cookie (default `true`).
    * Set `false` for public endpoints (shop catalog, public store profile)
    * so they never trigger auth preflights or fail when a session changes.
    */

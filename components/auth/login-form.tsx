@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 
 import { authClient } from "@/lib/auth.client";
+import { login, logout } from "@/lib/api/auth";
+import { useAuth } from "@/contexts/auth-context";
 import { readRedirectParam } from "@/lib/auth-redirect";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
@@ -21,16 +23,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { GoogleIcon } from "@/components/auth/google-icon";
-import {
-  describeSignInError,
-  describeSocialError,
-} from "@/components/auth/auth-errors";
+import { describeSocialError } from "@/components/auth/auth-errors";
 
 type FieldName = "email" | "password";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const router = useRouter();
+  const { refreshSession } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -61,19 +61,12 @@ export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }
 
     setSubmitting(true);
     try {
-      const { error } = await authClient.signIn.email({
-        email: trimmedEmail,
-        password,
-      });
+      // JWT sign-in — sets the httpOnly session cookie on the API host.
+      await login(trimmedEmail, password);
 
-      if (error) {
-        toast.add({
-          type: "error",
-          title: "Sign in failed",
-          description: describeSignInError(error),
-        });
-        return;
-      }
+      // Pull the fresh profile into the auth context so the navbar
+      // flips to its signed-in state without a full reload.
+      await refreshSession();
 
       toast.add({
         type: "success",
@@ -87,7 +80,10 @@ export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }
       toast.add({
         type: "error",
         title: "Sign in failed",
-        description: describeSignInError(error),
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : "Sign in failed. Please try again.",
       });
     } finally {
       setSubmitting(false);
@@ -109,6 +105,10 @@ export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }
 
     setGoogleLoading(true);
     try {
+      // Drop any stale JWT session first, so the Google account that
+      // comes back is the one signed in after the exchange.
+      await logout();
+
       const { data, error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: readRedirectParam() ?? "/shop",

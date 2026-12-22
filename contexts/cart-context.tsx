@@ -235,10 +235,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setSyncState("syncing");
       setSyncError(null);
       try {
+        // Snapshot BEFORE the round-trip: a line added while the request
+        // is in flight already has its own queued mutation, so pushing it
+        // up here would double-count it on the server.
+        const before = itemsRef.current;
         const view = await fetchCart();
-        const local = itemsRef.current;
         const serverIds = new Set(view.items.map((item) => item.productId));
-        const localOnly = local.filter((item) => !serverIds.has(item.productId));
+        const localOnly = before.filter((item) => !serverIds.has(item.productId));
 
         let merged = view;
         if (localOnly.length > 0) {
@@ -247,7 +250,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
             ...toServerItems(localOnly),
           ]);
         }
-        commit(toCartItems(merged));
+        // Keep anything added/updated while the request was in flight —
+        // those mutations are still queued behind this task and will land
+        // server-side, so dropping them here would wipe the cart badge.
+        const mergedItems = toCartItems(merged);
+        const live = itemsRef.current;
+        const next = mergedItems.map((item) => {
+          const current = live.find((entry) => entry.productId === item.productId);
+          return current && current.quantity > item.quantity ? current : item;
+        });
+        for (const item of live) {
+          if (!next.some((entry) => entry.productId === item.productId)) {
+            next.push(item);
+          }
+        }
+        commit(next);
         setSyncState("synced");
         setSyncError(null);
         return merged;

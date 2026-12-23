@@ -47,20 +47,17 @@ const ITEM_WIDTHS = "basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/5";
 /**
  * The product model has no `featured` flag, so the section reuses the
  * existing public listing (the server already filters to available
- * products and joins the store) and selects with data it already has:
- * limited-time offers first, then newest arrivals.
+ * products and joins the store) and orders it by recency — the products
+ * added to the catalogue most recently appear first.
  */
 const selectFeatured = (products: Product[]): Product[] =>
   products
     .filter((product) => product.isAvailable)
-    .sort((a, b) => {
-      const dealFirst =
-        Number(Boolean(b.discountPrice)) - Number(Boolean(a.discountPrice));
-      if (dealFirst !== 0) return dealFirst;
-      // ISO dates sort chronologically as strings; guard against any
-      // malformed value so the comparator never returns NaN.
-      return (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0);
-    })
+    .sort(
+      // Newest first. ISO dates sort chronologically as strings; guard
+      // against any malformed value so the comparator never returns NaN.
+      (a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0),
+    )
     .slice(0, FEATURED_LIMIT);
 
 /**

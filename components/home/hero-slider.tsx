@@ -73,7 +73,7 @@ export function HeroSlider() {
     <div
       aria-roledescription="carousel"
       aria-label="GreenBasket promotions"
-      className="relative min-h-[420px] w-full overflow-hidden bg-card sm:min-h-[460px]"
+      className="relative min-h-105 w-full overflow-hidden bg-card sm:min-h-115"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -103,7 +103,7 @@ export function HeroSlider() {
 
           {/* Copy sits in the same 1200px container as the sections below. */}
           <div className="relative z-10 flex h-full items-center px-4 py-10 sm:px-6">
-            <div className="mx-auto w-full max-w-[1200px]">
+            <div className="mx-auto w-full max-w-300">
               <div className="max-w-lg">
               <motion.h2
                 variants={textVariants}

@@ -65,10 +65,11 @@ interface Suggestion {
 }
 
 /**
- * Quick questions shown only while the conversation is empty (the first
- * sent message hides them for good). They are question prompts only —
- * every answer is generated live by the backend from the real MongoDB
- * catalogue; nothing here is a canned reply.
+ * Quick questions shown while there are still unused ones. A chip whose
+ * prompt has already been sent is hidden, but the rest keep showing after
+ * every answer so the customer always has follow-up questions to tap.
+ * They are question prompts only — every answer is generated live by the
+ * backend from the real MongoDB catalogue; nothing here is canned.
  */
 const SUGGESTIONS: Suggestion[] = [
   {
@@ -170,6 +171,20 @@ export default function AIAssistant() {
         role: message.role,
         content: message.content,
       }));
+
+  /**
+   * Suggestion prompts the customer has already sent — derived from the
+   * conversation, so the matching chip hides while every other quick
+   * question keeps showing after each answer.
+   */
+  const usedPrompts = new Set(
+    messages
+      .filter((message) => message.role === "user")
+      .map((message) => message.content),
+  );
+  const unusedSuggestions = SUGGESTIONS.filter(
+    ({ prompt }) => !usedPrompts.has(prompt),
+  );
 
   /** Delivers one message and appends the assistant's reply (or a retry row). */
   const deliver = async (
@@ -438,15 +453,15 @@ export default function AIAssistant() {
                   </motion.div>
                 ) : null}
 
-                {/* Quick questions — only while the conversation is
-                    empty; the first sent message hides them for good. */}
-                {messages.length === 1 && !loading ? (
+                {/* Quick questions — every prompt that has not been
+                    sent yet keeps showing after each answer. */}
+                {!loading && unusedSuggestions.length > 0 ? (
                   <div className="flex flex-col gap-2 pl-9">
                     <p className="text-xs font-medium text-muted-foreground">
                       Quick questions
                     </p>
                     <div className="grid grid-cols-2 gap-1.5">
-                      {SUGGESTIONS.map(({ label, icon: Icon, prompt }) => (
+                      {unusedSuggestions.map(({ label, icon: Icon, prompt }) => (
                         <Button
                           key={label}
                           onClick={() => send(prompt)}

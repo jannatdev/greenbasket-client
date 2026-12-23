@@ -21,7 +21,7 @@ export const heroSlides: HeroSlide[] = [
     title: "Fresh Vegetables, Straight From Nature",
     description:
       "Bring home farm-fresh vegetables and enjoy healthier meals every day.",
-    ctaLabel: "Shop Vegetables",
+    ctaLabel: "Shop Now",
     ctaHref: "/shop?category=vegetables",
     image: slide1,
     imageAlt: "Farmer holding a basket full of fresh vegetables",
@@ -31,8 +31,8 @@ export const heroSlides: HeroSlide[] = [
     title: "Nature's Sweetest Fruits, Delivered Fresh",
     description:
       "Discover delicious seasonal fruits, handpicked to bring freshness to your family.",
-    ctaLabel: "Explore Fruits",
-    ctaHref: "/shop?category=fruits",
+    ctaLabel: "Shop Now",
+    ctaHref: "/shop",
     image: slide2,
     imageAlt: "Paper bag filled with fresh fruits and vegetables",
   },

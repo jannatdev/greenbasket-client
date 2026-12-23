@@ -1,37 +1,61 @@
 "use client";
 
-import { Fragment } from "react";
-import Link from "next/link";
 import { Leaf } from "lucide-react";
 
 import { useAuth } from "@/contexts/auth-context";
-import { getUtilityLinks } from "@/lib/nav-links";
 
-/** Level 1: thin utility bar above the main header. */
+/**
+ * Announcements that scroll across the utility bar. Rendered twice in a
+ * row so the -50% keyframe loop is seamless.
+ */
+const TICKER_ITEMS = [
+  "🛒 Shop Your Daily Essentials Online!",
+  "🎉 Special Discounts on Selected Products",
+];
+
+/** One repetition of the announcement text (items + the `|` divider). */
+function TickerUnit() {
+  return (
+    <>
+      {TICKER_ITEMS.map((item) => (
+        <span key={item} className="px-4">
+          {item}
+        </span>
+      ))}
+      <span aria-hidden="true" className="pr-4 text-border">
+        |
+      </span>
+    </>
+  );
+}
+
+function TickerGroup() {
+  return (
+    <div aria-hidden="true" className="flex shrink-0 items-center">
+      <TickerUnit />
+      <TickerUnit />
+      <TickerUnit />
+    </div>
+  );
+}
+
+/** Level 1: thin ticker bar above the main header. */
 export function TopBar() {
   const { user } = useAuth();
-  const links = getUtilityLinks(user);
 
   return (
     <div className="border-b border-dashed border-border bg-background text-xs text-muted-foreground">
-      <div className="mx-auto flex h-9 w-full max-w-[1200px] items-center justify-between gap-4 px-4">
-        <nav aria-label="Utility links" className="flex min-w-0 items-center gap-2 sm:gap-3">
-          {links.map((link, index) => (
-            <Fragment key={link.href}>
-              {index > 0 ? (
-                <span aria-hidden="true" className="text-border">
-                  •
-                </span>
-              ) : null}
-              <Link
-                href={link.href}
-                className="truncate transition-colors hover:text-primary"
-              >
-                {link.label}
-              </Link>
-            </Fragment>
-          ))}
-        </nav>
+      <div className="mx-auto flex h-9 w-full max-w-[1200px] items-center gap-4 px-4">
+        {/* Marquee announcement (static text for screen readers). */}
+        <div className="min-w-0 flex-1 overflow-hidden">
+          <p className="sr-only">
+            {TICKER_ITEMS.join(". ")}
+          </p>
+          <div className="flex w-max animate-ticker">
+            <TickerGroup />
+            <TickerGroup />
+          </div>
+        </div>
 
         {user ? (
           <p className="hidden shrink-0 sm:block">

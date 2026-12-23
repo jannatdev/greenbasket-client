@@ -1,123 +1,81 @@
-
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import {
-  BadgeCheck,
-  Wallet,
-  Truck,
-  ShieldCheck,
-} from "lucide-react";
+import { Gem, HandCoins, Handshake, PackageCheck } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import basketImg from "@/asset/our-features-basket.png"
-
+/**
+ * Homepage "Why Choose" band. Colors come from the theme tokens
+ * (`bg-primary` band, `text-foreground` heading) so the section shares
+ * the page's cream background and green accents like every other section.
+ */
 const features = [
   {
-    title: "Fresh & Quality Products",
-    description:
-      "Enjoy fresh and carefully selected products with guaranteed quality.",
-    icon: BadgeCheck,
+    title: "Payment Only Online",
+    description: "We prepared special discounts you on grocery products.",
+    icon: HandCoins,
   },
   {
-    title: "Affordable Prices",
-    description:
-      "Get your everyday essentials at prices that fit your budget.",
-    icon: Wallet,
+    title: "Everyday New Stocks",
+    description: "We prepared special discounts you on grocery products.",
+    icon: Handshake,
   },
   {
-    title: "Fast Home Delivery",
-    description:
-      "Get your favorite products delivered quickly to your doorstep.",
-    icon: Truck,
+    title: "Best Quality Assurance",
+    description: "We prepared special discounts you on grocery products.",
+    icon: Gem,
   },
   {
-    title: "Secure Payment System",
-    description:
-      "Shop with confidence using our safe and secure payment system.",
-    icon: ShieldCheck,
+    title: "Delivery Within 30 Mins",
+    description: "We prepared special discounts you on grocery products.",
+    icon: PackageCheck,
   },
 ];
 
+/**
+ * "Why Choose GreenBasket?" — heading over a full-width green band that
+ * lists four highlights (icon in a white circle → title → copy), one per
+ * column on desktop and stacked on mobile. The old basket image and the
+ * section paragraph are gone.
+ */
 export default function WhyChooseUs() {
   return (
-    <section className="w-full bg-white py-16 md:py-24">
-      <div className="container mx-auto px-4">
+    <section className="w-full py-16 md:py-24">
+      {/* Section heading. */}
+      <div className="mx-auto mb-10 max-w-7xl px-4 text-center">
+        <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          Why Choose{" "}
+          <span className="text-primary">GreenBasket?</span>
+        </h2>
+      </div>
 
-        {/* Section Heading */}
-        <div className="mb-14 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-            Why Choose{" "}
-            <span className="text-lime-600">
-              GreenBasket?
-            </span>
-          </h2>
+      {/* Full-bleed feature band. */}
+      <div className="w-full bg-primary py-8 md:py-10">
+        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-7 px-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          {features.map((feature) => {
+            const Icon = feature.icon;
 
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-gray-500 md:text-base">
-            We make your everyday shopping easier, fresher,
-            and more affordable with quality products and
-            reliable service.
-          </p>
-        </div>
+            return (
+              <div key={feature.title} className="flex items-center gap-4">
+                {/* Cream circle with the primary-green icon. */}
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-background">
+                  <Icon
+                    aria-hidden="true"
+                    size={26}
+                    strokeWidth={1.8}
+                    className="text-primary"
+                  />
+                </span>
 
-        {/* Main Content */}
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-[0.9fr_1.6fr]">
-
-          {/* Left Side - Image */}
-          <div className="relative flex items-center justify-center">
-            <div className="absolute h-64 w-64  sm:h-80 sm:w-80" />
-
-            <Image
-              src={basketImg}
-              alt="GreenBasket fresh grocery shopping basket"
-              width={550}
-              height={450}
-             
-              className="relative z-10 h-auto w-80 max-w-120 object-contain"
-            />
-          </div>
-
-          {/* Right Side - Features */}
-          <div className="flex flex-col items-center">
-
-            <div className="grid w-full grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4 md:gap-5">
-
-              {features.map((feature) => {
-                const Icon = feature.icon;
-
-                return (
-                  <div
-                    key={feature.title}
-                    className="group flex flex-col items-center text-center"
-                  >
-                    {/* Feature Icon */}
-                    <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-lime-50 text-lime-600 transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-lime-500 group-hover:text-white">
-                      <Icon
-                        size={34}
-                        strokeWidth={1.6}
-                      />
-                    </div>
-
-                    {/* Feature Title */}
-                    <h3 className="text-sm font-bold leading-6 text-gray-800 transition-colors group-hover:text-lime-600 lg:text-base">
-                      {feature.title}
-                    </h3>
-
-                    {/* Feature Description */}
-                    <p className="mt-2 text-xs leading-6 text-gray-500 lg:text-sm">
-                      {feature.description}
-                    </p>
-                  </div>
-                );
-              })}
-
-            </div>
-
-            {/* Shop Now Button */}
-           
-
-          </div>
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold leading-6 text-white">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-1 text-sm leading-5 text-white/90">
+                    {feature.description}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -1,4 +1,5 @@
 import { Navbar } from '@/components/layout/navbar';
+import { SiteFooter } from '@/components/layout/footer';
 import React from 'react';
 
 /**
@@ -13,6 +14,7 @@ const rootLayout = ({children}:{children:React.ReactNode}) => {
         <div>
            <Navbar />
            {children}
+           <SiteFooter />
         </div>
     );
 };

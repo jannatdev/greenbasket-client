@@ -73,7 +73,7 @@ export function HeroSlider() {
     <div
       aria-roledescription="carousel"
       aria-label="GreenBasket promotions"
-      className="relative min-h-[400px] w-full min-w-0 flex-1 overflow-hidden rounded-2xl border border-border bg-card sm:min-h-[440px]"
+      className="relative min-h-[420px] w-full overflow-hidden bg-card sm:min-h-[460px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -93,7 +93,7 @@ export function HeroSlider() {
             alt={slide.imageAlt}
             fill
             priority={index === 0}
-            sizes="(max-width: 1024px) 100vw, 936px"
+            sizes="100vw"
             className="object-cover"
           />
           <div
@@ -101,8 +101,10 @@ export function HeroSlider() {
             className="absolute inset-0 bg-linear-to-r from-background/90 via-background/45 to-transparent"
           />
 
-          <div className="relative z-10 flex h-full items-center px-6 py-10 sm:px-10 lg:px-12">
-            <div className="max-w-lg">
+          {/* Copy sits in the same 1200px container as the sections below. */}
+          <div className="relative z-10 flex h-full items-center px-4 py-10 sm:px-6">
+            <div className="mx-auto w-full max-w-[1200px]">
+              <div className="max-w-lg">
               <motion.h2
                 variants={textVariants}
                 className="text-[26px] leading-[1.15] font-extrabold tracking-tight text-foreground sm:text-3xl md:text-4xl lg:text-[40px]"
@@ -125,6 +127,7 @@ export function HeroSlider() {
                   {slide.ctaLabel}
                 </Button>
               </motion.div>
+              </div>
             </div>
           </div>
         </motion.div>

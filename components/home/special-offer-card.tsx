@@ -50,7 +50,7 @@ export function SpecialOfferCard({ product }: SpecialOfferCardProps) {
       <div className="flex items-start justify-between gap-2">
         {isNew ? (
           <span
-            className="rounded-full px-2.5 py-1 text-[11px] font-bold text-[#1f2937]"
+            className="rounded-full px-2.5 py-1 text-[11px] font-bold text-foreground"
             style={{ backgroundColor: BRAND_AMBER }}
           >
             New

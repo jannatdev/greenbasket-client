@@ -1,0 +1,296 @@
+"use client";
+
+import type { FormEvent } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  MapPin,
+  MessagesSquare,
+  Phone,
+  ShoppingBasket,
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "@/components/ui/toast";
+
+/** Same loose check the auth forms use before submitting. */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const storeLinks = [
+  { label: "Delivery Information", href: "#" },
+  { label: "Privacy Policy", href: "#" },
+  { label: "Terms & Conditions", href: "#" },
+  { label: "Support Center", href: "#" },
+  { label: "Careers", href: "#" },
+];
+
+const categoryLinks = [
+  { label: "Contact Us", href: "#" },
+  { label: "Information", href: "#" },
+  { label: "About Us", href: "#" },
+  { label: "Careers", href: "#" },
+  { label: "Nest Stories", href: "#" },
+];
+
+/** Minimal brand glyphs — lucide-react does not ship social icons. */
+function FacebookIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.2-1.4 1.4-1.4h1.5V5.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.1H8V14h2.5v7h3z" />
+    </svg>
+  );
+}
+
+function TwitterIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M22 5.9c-.7.3-1.5.5-2.3.6.8-.5 1.4-1.3 1.7-2.2-.8.5-1.6.8-2.5 1a3.9 3.9 0 0 0-6.7 3.5A11 11 0 0 1 4 4.9a3.9 3.9 0 0 0 1.2 5.2c-.6 0-1.2-.2-1.8-.5v.1c0 1.9 1.3 3.5 3.1 3.8-.6.2-1.2.2-1.8.1a3.9 3.9 0 0 0 3.6 2.7A7.8 7.8 0 0 1 2 18.1a11 11 0 0 0 6 1.7c7.2 0 11.1-6 11.1-11.1v-.5c.8-.6 1.4-1.3 1.9-2.1z" />
+    </svg>
+  );
+}
+
+function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M6.9 8.5H3.7V21h3.2V8.5zM5.3 3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM21 13.6c0-3.2-1.7-4.7-4-4.7-1.8 0-2.6 1-3.1 1.7V8.5h-3.2V21h3.2v-6.6c0-1.4.7-2.3 2-2.3s1.9.9 1.9 2.3V21H21v-7.4z" />
+    </svg>
+  );
+}
+
+function YoutubeIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12c0 1.6.1 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8c1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.3-1.6.4-3.2.4-4.8s-.1-3.2-.4-4.8zM10 15.5v-7l6 3.5-6 3.5z" />
+    </svg>
+  );
+}
+
+function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <rect
+        x="3"
+        y="3"
+        width="18"
+        height="18"
+        rx="5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <circle
+        cx="12"
+        cy="12"
+        r="4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" />
+    </svg>
+  );
+}
+
+const socials = [
+  { label: "Facebook", Icon: FacebookIcon },
+  { label: "Twitter", Icon: TwitterIcon },
+  { label: "LinkedIn", Icon: LinkedinIcon },
+  { label: "YouTube", Icon: YoutubeIcon },
+  { label: "Instagram", Icon: InstagramIcon },
+];
+
+/**
+ * Storefront footer (added under the (root) layout, so every public page
+ * gets it): brand + tagline + email sign-up + socials on the left, two
+ * link columns, a contact column, and a copyright bar at the bottom.
+ */
+export function SiteFooter() {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const email = String(data.get("email") ?? "").trim();
+
+    if (!EMAIL_PATTERN.test(email)) {
+      toast.add({
+        type: "error",
+        title: "Enter a valid email",
+        description: "Please type a valid email address to subscribe.",
+      });
+      return;
+    }
+
+    toast.add({
+      type: "success",
+      title: "You're subscribed!",
+      description: `Offers and updates will be sent to ${email}.`,
+    });
+    form.reset();
+  };
+
+  return (
+    <footer
+      aria-label="Site footer"
+      className="w-full bg-foreground text-background"
+    >
+      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1.5fr] lg:gap-8">
+        {/* Brand, tagline, sign-up and socials. */}
+        <div>
+          <Link
+            href="/"
+            className="flex items-center gap-2.5"
+            aria-label="GreenBasket home"
+          >
+            <span className="flex size-10 items-center justify-center rounded-full bg-secondary">
+              <ShoppingBasket
+                aria-hidden="true"
+                className="size-5 text-secondary-foreground"
+              />
+            </span>
+            <span className="text-xl font-extrabold tracking-tight text-background">
+              Green<span className="text-secondary">Basket</span>
+            </span>
+          </Link>
+
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-background/60">
+            What&apos;s inside: New Arrivals, Exclusive Sales, News &amp; Mores
+          </p>
+
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="mt-5 flex w-full max-w-xs items-center gap-2 rounded-lg bg-background p-1.5 pl-4"
+          >
+            <Input
+              type="email"
+              name="email"
+              placeholder="Email Address"
+              aria-label="Email address"
+              className="h-9 min-w-0 flex-1 rounded-md border-0 bg-transparent px-0 text-sm text-foreground shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent md:text-sm"
+            />
+            <Button
+              type="submit"
+              aria-label="Subscribe"
+              className="size-9 shrink-0 rounded-md bg-secondary p-0 text-secondary-foreground"
+            >
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Button>
+          </form>
+
+          {/* Socials joined by short rules, as in the reference. */}
+          <ul className="mt-6 flex items-center gap-3">
+            {socials.map(({ label, Icon }, index) => (
+              <li key={label} className="flex items-center gap-3">
+                {index > 0 && (
+                  <span aria-hidden="true" className="h-px w-7 bg-background/20" />
+                )}
+                <a
+                  href="#"
+                  aria-label={label}
+                  className="text-background/60 transition-colors hover:text-background"
+                >
+                  <Icon className="size-4" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Our Stores. */}
+        <nav aria-label="Our Stores">
+          <h2 className="text-base font-bold text-background">Our Stores</h2>
+          <ul className="mt-5 space-y-3">
+            {storeLinks.map((link) => (
+              <li key={link.label}>
+                <Link
+                  href={link.href}
+                  className="text-sm text-background/60 transition-colors hover:text-background"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Shop Categories. */}
+        <nav aria-label="Shop Categories">
+          <h2 className="text-base font-bold text-background">Shop Categories</h2>
+          <ul className="mt-5 space-y-3">
+            {categoryLinks.map((link) => (
+              <li key={link.label}>
+                <Link
+                  href={link.href}
+                  className="text-sm text-background/60 transition-colors hover:text-background"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Contact column. */}
+        <div>
+          <h2 className="text-base font-bold text-background">
+            Need Help? / Contact Us
+          </h2>
+
+          <ul className="mt-5 space-y-5">
+            <li className="flex gap-3">
+              <MapPin
+                aria-hidden="true"
+                className="mt-0.5 size-6 shrink-0 text-secondary"
+              />
+              <p className="text-sm leading-6 text-background/80">
+                258 Daniel Street, 2589 Phones Line
+                <br />
+                Berlin, Germany
+              </p>
+            </li>
+
+            <li className="flex gap-3">
+              <Phone
+                aria-hidden="true"
+                className="mt-0.5 size-6 shrink-0 text-secondary"
+              />
+              <div className="text-sm leading-6">
+                <p className="text-background/80">Call us between 8:00 AM - 12PM</p>
+                <a
+                  href="tel:+2589631583228"
+                  className="font-bold text-secondary"
+                >
+                  +25896 3158 3228
+                </a>
+              </div>
+            </li>
+
+            <li className="flex gap-3">
+              <MessagesSquare
+                aria-hidden="true"
+                className="mt-0.5 size-6 shrink-0 text-secondary"
+              />
+              <div className="text-sm leading-6">
+                <p className="text-background/80">Live Chat</p>
+                <p className="text-background/80">Chat With an Experts</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* Copyright bar. */}
+      <div className="border-t border-background/10">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-2 px-4 py-5 text-center sm:flex-row sm:text-left">
+          <p className="text-xs text-background/50">
+            © 2026 GreenBasket. All rights reserved.
+          </p>
+          <p className="text-xs text-background/50">
+            Fresh organic groceries, delivered to your door.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

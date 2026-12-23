@@ -167,7 +167,7 @@ export function SpecialOffers() {
 
           {/* Headline written directly on the artwork — no card. */}
           <div className="absolute inset-x-0 top-0 px-5 pt-5 pb-16">
-            <p className="text-xs font-bold text-[#a93226] [text-shadow:0_1px_2px_rgba(255,255,255,0.5)] sm:text-sm">
+            <p className="text-xs font-bold text-destructive [text-shadow:0_1px_2px_rgba(255,255,255,0.5)] sm:text-sm">
               Need New Food?
             </p>
             <p className="mt-2 text-3xl leading-none font-extrabold tracking-tight text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] sm:text-4xl">

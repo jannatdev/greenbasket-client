@@ -24,6 +24,13 @@ export const auth = betterAuth({
       },
     },
   },
+    trustedOrigins: [
+    // Origins are matched without a path, so no trailing slash here —
+    // `https://host/` never equals the request origin `https://host`.
+    "http://localhost:3000",
+    "https://greenbasket-client-olive.vercel.app",
+  ],
+
   
    socialProviders: {
         google: { 

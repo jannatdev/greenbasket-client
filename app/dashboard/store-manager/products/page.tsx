@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AlertTriangle, Package, PackagePlus } from "lucide-react";
+import { AlertTriangle, Package, PackagePlus, Pencil, Trash2 } from "lucide-react";
 
-import { fetchProducts } from "@/lib/api/products";
+import { deleteProduct, fetchProducts } from "@/lib/api/products";
 import { categories } from "@/lib/data/categories";
 import type { Product } from "@/lib/types";
 import {
@@ -15,8 +15,19 @@ import {
 } from "@/components/dashboard/data-table";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { TableSkeleton } from "@/components/dashboard/skeletons";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 
 /** Display names for the category slugs stored on each product. */
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
@@ -110,6 +121,36 @@ const COLUMNS: DataTableColumn<Product>[] = [
   },
 ];
 
+/** Row actions: open the edit form, or ask to delete the product. */
+const actionsColumn = (
+  onDelete: (product: Product) => void,
+): DataTableColumn<Product> => ({
+  key: "actions",
+  header: <span className="sr-only">Actions</span>,
+  className: "w-44",
+  cell: (product) => (
+    <div className="flex items-center gap-2">
+      <Link
+        href={`/dashboard/store-manager/products/${product._id}/edit`}
+        className={buttonVariants({ variant: "outline", size: "sm" })}
+      >
+        <Pencil aria-hidden="true" className="size-3.5" />
+        Edit
+      </Link>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        onClick={() => onDelete(product)}
+      >
+        <Trash2 aria-hidden="true" className="size-3.5" />
+        Delete
+      </Button>
+    </div>
+  ),
+});
+
 /** Lists every product in the manager's store (GET /api/v1/products). */
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -117,6 +158,12 @@ export default function ProductsPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Product waiting for the delete confirmation dialog.
+  const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const columns = useMemo(() => [...COLUMNS, actionsColumn(setDeleteTarget)], []);
 
   useEffect(() => {
     let cancelled = false;
@@ -147,6 +194,33 @@ export default function ProductsPage() {
   const handleRetry = () => {
     setLoading(true);
     setRefreshKey((key) => key + 1);
+  };
+
+  /** Applies the confirmed deletion (the server re-checks ownership). */
+  const confirmDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    const target = deleteTarget;
+    setDeleting(true);
+
+    try {
+      await deleteProduct(target._id);
+      setDeleteTarget(null);
+      setProducts((prev) => prev.filter((row) => row._id !== target._id));
+      toast.add({
+        type: "success",
+        title: "Product deleted",
+        description: `"${target.name}" has been removed from your store.`,
+      });
+    } catch (caught) {
+      toast.add({
+        type: "error",
+        title: "Could not delete product",
+        description:
+          caught instanceof Error ? caught.message : "Please try again.",
+      });
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -195,13 +269,13 @@ export default function ProductsPage() {
       ) : (
         <DataTableCard
           title="All products"
-          description="Newest products appear first."
+          description="Newest products appear first — use the actions column to update or remove one."
         >
           <DataTable
-            columns={COLUMNS}
+            columns={columns}
             rows={products}
             rowKey={(product) => product._id}
-            className="min-w-[48rem]"
+            className="min-w-[56rem]"
             empty={{
               icon: Package,
               title: "No products yet",
@@ -219,6 +293,39 @@ export default function ProductsPage() {
           />
         </DataTableCard>
       )}
+
+      {/* Confirmation before a product is permanently removed. */}
+      <AlertDialog
+        open={deleteTarget !== null}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !deleting) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this product?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteTarget
+                ? `"${deleteTarget.name}" will be permanently removed from your store and from the shop. This cannot be undone.`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Keep product</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={(event) => {
+                // Keep the dialog open until the API call finishes.
+                event.preventDefault();
+                void confirmDelete();
+              }}
+              disabled={deleting}
+            >
+              {deleting ? "Deleting…" : "Delete product"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

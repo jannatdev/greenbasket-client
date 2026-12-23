@@ -9,10 +9,11 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ImagePlus, Loader2, PackagePlus, X } from "lucide-react";
+import { ImagePlus, Loader2, PackagePlus, Save, X } from "lucide-react";
 
-import { API_BASE_URL, createProduct } from "@/lib/api/products";
+import { API_BASE_URL, createProduct, updateProduct } from "@/lib/api/products";
 import { categories } from "@/lib/data/categories";
+import type { Product } from "@/lib/types";
 import { toast } from "@/components/ui/toast";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -72,7 +73,7 @@ function validate(values: {
   category: string;
   unit: string;
   price: string;
-  discountPrice: string;
+  // discountPrice: string;
   stock: string;
 }): FieldErrors {
   const errors: FieldErrors = {};
@@ -94,15 +95,15 @@ function validate(values: {
     errors.price = "Price must be greater than 0.";
   }
 
-  const discount = values.discountPrice.trim();
-  if (discount !== "") {
-    const discountValue = Number(discount);
-    if (!Number.isFinite(discountValue) || discountValue <= 0) {
-      errors.discountPrice = "Enter a valid discount price.";
-    } else if (Number.isFinite(price) && discountValue >= price) {
-      errors.discountPrice = "Discount must be less than the regular price.";
-    }
-  }
+  // const discount = values.discountPrice.trim();
+  // if (discount !== "") {
+  //   const discountValue = Number(discount);
+  //   if (!Number.isFinite(discountValue) || discountValue <= 0) {
+  //     errors.discountPrice = "Enter a valid discount price.";
+  //   } else if (Number.isFinite(price) && discountValue >= price) {
+  //     errors.discountPrice = "Discount must be less than the regular price.";
+  //   }
+  // }
 
   const stock = Number(values.stock);
   if (values.stock.trim() === "" || !Number.isInteger(stock) || stock < 0) {
@@ -113,25 +114,31 @@ function validate(values: {
 }
 
 /**
- * Add-product form for store managers: validates input, optionally uploads
- * the product image, then saves via POST /api/v1/products.
+ * Product form for store managers: validates input, optionally uploads
+ * the product image, then saves.
+ * - without `product`: creates a new product (POST /api/v1/products),
+ * - with `product`: edits that product (PATCH /api/v1/products/:id),
+ *   prefilled with its current values.
  */
-export function ProductForm() {
+export function ProductForm({ product }: { product?: Product } = {}) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef<string | null>(null);
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("");
-  const [unit, setUnit] = useState("");
-  const [price, setPrice] = useState("");
-  const [discountPrice, setDiscountPrice] = useState("");
-  const [stock, setStock] = useState("");
-  const [isAvailable, setIsAvailable] = useState(true);
+  const [name, setName] = useState(product?.name ?? "");
+  const [description, setDescription] = useState(product?.description ?? "");
+  const [category, setCategory] = useState(product?.category ?? "");
+  const [unit, setUnit] = useState(product?.unit ?? "");
+  const [price, setPrice] = useState(product ? String(product.price) : "");
+  const [discountPrice, setDiscountPrice] = useState(
+    product?.discountPrice !== undefined ? String(product.discountPrice) : "",
+  );
+  const [stock, setStock] = useState(product ? String(product.stock) : "");
+  const [isAvailable, setIsAvailable] = useState(product?.isAvailable ?? true);
 
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const existingImage = product?.image || null;
+  const [imagePreview, setImagePreview] = useState<string | null>(existingImage);
+  const [imageUrl, setImageUrl] = useState<string | null>(existingImage);
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -233,7 +240,7 @@ export function ProductForm() {
       category,
       unit,
       price,
-      discountPrice,
+      // discountPrice,
       stock,
     });
     setErrors(nextErrors);
@@ -241,7 +248,7 @@ export function ProductForm() {
 
     setSubmitting(true);
     try {
-      const product = await createProduct({
+      const payload = {
         name: name.trim(),
         description: description.trim(),
         category,
@@ -253,18 +260,28 @@ export function ProductForm() {
         stock: Number(stock),
         isAvailable,
         ...(imageUrl ? { image: imageUrl } : {}),
-      });
+      };
 
-      toast.add({
-        type: "success",
-        title: "Product saved",
-        description: `"${product.name}" is now listed in your store.`,
-      });
+      if (product) {
+        const updated = await updateProduct(product._id, payload);
+        toast.add({
+          type: "success",
+          title: "Product updated",
+          description: `"${updated.name}" has been saved.`,
+        });
+      } else {
+        const created = await createProduct(payload);
+        toast.add({
+          type: "success",
+          title: "Product saved",
+          description: `"${created.name}" is now listed in your store.`,
+        });
+      }
       router.push("/dashboard/store-manager/products");
     } catch (error) {
       toast.add({
         type: "error",
-        title: "Could not save product",
+        title: product ? "Could not update product" : "Could not save product",
         description:
           error instanceof Error ? error.message : "Please try again.",
       });
@@ -538,9 +555,11 @@ export function ProductForm() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Publish</CardTitle>
+            <CardTitle>{product ? "Update" : "Publish"}</CardTitle>
             <CardDescription>
-              The product will be visible in your store only.
+              {product
+                ? "Save your changes — they apply to the shop right away."
+                : "The product will be visible in your store only."}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
@@ -551,10 +570,16 @@ export function ProductForm() {
             >
               {submitting ? (
                 <Loader2 aria-hidden="true" className="animate-spin" />
+              ) : product ? (
+                <Save aria-hidden="true" className="size-4" />
               ) : (
                 <PackagePlus aria-hidden="true" className="size-4" />
               )}
-              {submitting ? "Saving…" : "Save product"}
+              {submitting
+                ? "Saving…"
+                : product
+                  ? "Save changes"
+                  : "Save product"}
             </Button>
             <Link
               href="/dashboard/store-manager/products"

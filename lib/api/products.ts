@@ -54,6 +54,44 @@ export async function createProduct(input: ProductInput): Promise<Product> {
 }
 
 /**
+ * PATCH /api/v1/products/:id — updates a product in the signed-in
+ * manager's own store (the full payload replaces the editable fields).
+ * Throws `ProductApiError` when the server rejects the payload.
+ */
+export async function updateProduct(
+  id: string,
+  input: ProductInput,
+): Promise<Product> {
+  try {
+    const payload = await apiFetch<{ product?: Product }>(
+      `/api/v1/products/${encodeURIComponent(id)}`,
+      { method: "PATCH", body: input },
+    );
+    if (!payload.product) {
+      throw new ApiError("The product could not be updated.", 500);
+    }
+    return payload.product;
+  } catch (error) {
+    throw asProductError(error);
+  }
+}
+
+/**
+ * DELETE /api/v1/products/:id — removes a product from the signed-in
+ * manager's own store.
+ * Throws `ProductApiError` when the product cannot be deleted.
+ */
+export async function deleteProduct(id: string): Promise<void> {
+  try {
+    await apiFetch(`/api/v1/products/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+  } catch (error) {
+    throw asProductError(error);
+  }
+}
+
+/**
  * GET /api/v1/products/:id — fetches one product by its id.
  * Throws `ProductApiError` when the product cannot be loaded.
  */

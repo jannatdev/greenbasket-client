@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import basketImg from "@/asset/our-features-basket.png"
 
 const features = [
   {
@@ -65,15 +66,15 @@ export default function WhyChooseUs() {
 
           {/* Left Side - Image */}
           <div className="relative flex items-center justify-center">
-            <div className="absolute h-64 w-64 rounded-full bg-lime-50 sm:h-80 sm:w-80" />
+            <div className="absolute h-64 w-64  sm:h-80 sm:w-80" />
 
             <Image
-              src="/image.webp"
+              src={basketImg}
               alt="GreenBasket fresh grocery shopping basket"
-              width={650}
-              height={550}
-              priority
-              className="relative z-10 h-auto w-full max-w-[480px] object-contain"
+              width={550}
+              height={450}
+             
+              className="relative z-10 h-auto w-80 max-w-120 object-contain"
             />
           </div>
 
@@ -114,14 +115,7 @@ export default function WhyChooseUs() {
             </div>
 
             {/* Shop Now Button */}
-            <Button
-            
-              className="mt-10 h-12 rounded-md bg-lime-500 px-10 text-sm font-semibold text-white shadow-sm transition-all hover:bg-lime-600 hover:shadow-md"
-            >
-              <Link href="/products">
-                SHOP NOW
-              </Link>
-            </Button>
+           
 
           </div>
         </div>

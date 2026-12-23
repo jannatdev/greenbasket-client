@@ -14,7 +14,7 @@ import {
 
 import { useAuth } from "@/contexts/auth-context";
 import { useCart } from "@/contexts/cart-context";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -45,6 +45,9 @@ function ProfileDropdown() {
         className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 transition-colors outline-none hover:bg-muted"
       >
         <Avatar size="sm">
+          {user.image ? (
+            <AvatarImage src={user.image} alt={user.name} />
+          ) : null}
           <AvatarFallback className="bg-primary/10 font-semibold text-primary">
             {initials}
           </AvatarFallback>

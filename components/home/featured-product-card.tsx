@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Package, ShoppingCart, Store } from "lucide-react";
 
 import { useAuth } from "@/contexts/auth-context";
@@ -25,17 +25,20 @@ interface FeaturedProductCardProps {
   product: Product;
 }
 
+/** Checkout is the single payment entry point of the customer dashboard. */
+const CHECKOUT_PATH = "/dashboard/customer/checkout";
+
 /**
  * Product card for the homepage "Featured Products" carousel, following
  * the reference layout: image + discount badge → unit → name → store →
  * category → prices → availability → Add to Cart.
  *
- * Add to Cart goes through the shared cart context, so the navbar badge
- * updates immediately and signed-in customers are synced to the server.
+ * Add to Cart goes through the shared cart context (so the navbar badge
+ * updates immediately and signed-in customers are synced to the server)
+ * and then continues straight to checkout, matching the product page.
  */
 export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
   const router = useRouter();
-  const pathname = usePathname();
   const { user, isPending } = useAuth();
   const { addItem } = useCart();
 
@@ -46,18 +49,6 @@ export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
   const handleAddToCart = () => {
     // Never sell something that is toggled off or out of stock.
     if (outOfStock || isPending) return;
-
-    // Existing authentication flow: signed-out visitors go to
-    // `/login?redirect=…` and come back to this page after signing in.
-    if (!user) {
-      toast.add({
-        type: "info",
-        title: "Sign in required",
-        description: "Please sign in to add items to your cart.",
-      });
-      router.push(loginUrlFor(pathname));
-      return;
-    }
 
     try {
       addItem({
@@ -78,11 +69,28 @@ export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
 
       // The cart context increments the quantity when the product is
       // already in the cart, so no duplicate lines are created.
+      if (!user) {
+        // The item is already in the (persisted) cart, so signing in
+        // syncs it up and the customer lands on checkout with it ready.
+        toast.add({
+          type: "info",
+          title: "Sign in required",
+          description: `${product.name} is in your cart — sign in to continue to checkout.`,
+        });
+        router.push(loginUrlFor(CHECKOUT_PATH));
+        return;
+      }
+
       toast.add({
         type: "success",
         title: "Added to cart",
         description: `${product.name} added to your cart.`,
       });
+
+      // Continue to the payment step right away: the checkout page shows
+      // the cart summary, the delivery form and the payment method
+      // (COD / Stripe).
+      router.push(CHECKOUT_PATH);
     } catch {
       toast.add({
         type: "error",

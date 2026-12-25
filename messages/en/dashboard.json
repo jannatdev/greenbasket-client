@@ -1,0 +1,41 @@
+{
+  "roles": {
+    "admin": "Admin",
+    "store-manager": "Store Manager",
+    "normal-user": "Customer"
+  },
+  "navItems": {
+    "overview": "Overview",
+    "managers": "Managers",
+    "transactions": "Transactions",
+    "profile": "Profile",
+    "myStore": "My Store",
+    "products": "Products",
+    "addProduct": "Add Product",
+    "orders": "Orders",
+    "myCart": "My Cart",
+    "checkout": "Checkout",
+    "myOrders": "My Orders"
+  },
+  "actions": {
+    "profile": "Profile",
+    "logout": "Log out"
+  },
+  "sidebar": {
+    "menu": "Menu",
+    "homeDashboardAria": "{role} dashboard"
+  },
+  "breadcrumbs": {
+    "home": "Home",
+    "dashboard": "Dashboard"
+  },
+  "notifications": {
+    "label": "Notifications",
+    "new": "New",
+    "emptyTitle": "No new notifications",
+    "emptyDescription": "Order, stock and payment alerts will appear here."
+  },
+  "userMenu": {
+    "openAria": "Open user menu"
+  }
+}

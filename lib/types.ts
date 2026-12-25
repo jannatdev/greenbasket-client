@@ -54,7 +54,21 @@ export interface Category {
   icon: LucideIcon;
 }
 
+/**
+ * Translation key of a primary-nav link (`messages/<locale>/nav.json` →
+ * `links`). Keeping the key on the link lets every consumer render the
+ * label in the active language instead of hardcoding English.
+ */
+export type NavLinkKey =
+  | "dashboard"
+  | "home"
+  | "login"
+  | "register"
+  | "shop";
+
 export interface NavLink {
+  key: NavLinkKey;
+  /** English label — fallback for non-i18n contexts. */
   label: string;
   href: string;
 }

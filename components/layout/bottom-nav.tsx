@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Menu } from "lucide-react";
 
 import { useAuth } from "@/contexts/auth-context";
@@ -17,19 +18,23 @@ function isActivePath(pathname: string, href: string): boolean {
 export function BottomNav() {
   const { user } = useAuth();
   const pathname = usePathname();
+  const t = useTranslations("nav");
   const links = getNavLinks(user);
 
   return (
-    <nav aria-label="Main navigation" className="bg-primary text-primary-foreground">
+    <nav
+      aria-label={t("bottomNav.ariaLabel")}
+      className="bg-primary text-primary-foreground"
+    >
       <div className="relative mx-auto flex h-12 w-full max-w-[1200px] items-center px-4">
         <div className="absolute inset-y-0 left-4 flex items-center gap-1">
           <CategoriesMenu />
           <SheetTrigger
-            aria-label="Open navigation menu"
+            aria-label={t("bottomNav.menuLabel")}
             className="flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors hover:bg-white/10 lg:hidden"
           >
             <Menu aria-hidden="true" className="size-4" />
-            Menu
+            {t("bottomNav.menu")}
           </SheetTrigger>
         </div>
 
@@ -47,7 +52,7 @@ export function BottomNav() {
                       : "hover:bg-white/10"
                   }`}
                 >
-                  {link.label}
+                  {t(`links.${link.key}`)}
                 </Link>
               </li>
             );

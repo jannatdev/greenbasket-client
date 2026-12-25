@@ -22,8 +22,25 @@ import type { UserRole } from "@/lib/types";
  */
 export type DashboardSlug = "admin" | "store-manager" | "customer";
 
+/** i18n message key of a nav label under the `dashboard` namespace. */
+export type DashboardNavItemLabelKey =
+  | "overview"
+  | "managers"
+  | "transactions"
+  | "profile"
+  | "myStore"
+  | "products"
+  | "addProduct"
+  | "orders"
+  | "myCart"
+  | "checkout"
+  | "myOrders";
+
 export interface DashboardNavItem {
+  /** English fallback label (kept for non-i18n consumers). */
   label: string;
+  /** Key into `dashboard.navItems.*` — translate with `t(\`navItems.${item.labelKey}\`)`. */
+  labelKey: DashboardNavItemLabelKey;
   href: string;
   icon: LucideIcon;
   /** Match the pathname exactly (used by overview links). */
@@ -61,40 +78,66 @@ export function dashboardRoot(role: UserRole): string {
 const ADMIN_NAV: DashboardNavItem[] = [
   {
     label: "Overview",
+    labelKey: "overview",
     href: "/dashboard/admin",
     icon: LayoutDashboard,
     exact: true,
   },
-  { label: "Managers", href: "/dashboard/admin/managers", icon: Users },
+  {
+    label: "Managers",
+    labelKey: "managers",
+    href: "/dashboard/admin/managers",
+    icon: Users,
+  },
   {
     label: "Transactions",
+    labelKey: "transactions",
     href: "/dashboard/admin/transactions",
     icon: Receipt,
   },
-  { label: "Profile", href: "/dashboard/admin/profile", icon: UserRound },
+  {
+    label: "Profile",
+    labelKey: "profile",
+    href: "/dashboard/admin/profile",
+    icon: UserRound,
+  },
 ];
 
 const MANAGER_NAV: DashboardNavItem[] = [
   {
     label: "Overview",
+    labelKey: "overview",
     href: "/dashboard/store-manager",
     icon: LayoutDashboard,
     exact: true,
   },
-  { label: "My Store", href: "/dashboard/store-manager/store", icon: Store },
-  { label: "Products", href: "/dashboard/store-manager/products", icon: Package },
+  {
+    label: "My Store",
+    labelKey: "myStore",
+    href: "/dashboard/store-manager/store",
+    icon: Store,
+  },
+  {
+    label: "Products",
+    labelKey: "products",
+    href: "/dashboard/store-manager/products",
+    icon: Package,
+  },
   {
     label: "Add Product",
+    labelKey: "addProduct",
     href: "/dashboard/store-manager/products/add",
     icon: PackagePlus,
   },
   {
     label: "Orders",
+    labelKey: "orders",
     href: "/dashboard/store-manager/orders",
     icon: ClipboardList,
   },
   {
     label: "Profile",
+    labelKey: "profile",
     href: "/dashboard/store-manager/profile",
     icon: UserRound,
   },
@@ -103,23 +146,32 @@ const MANAGER_NAV: DashboardNavItem[] = [
 const CUSTOMER_NAV: DashboardNavItem[] = [
   {
     label: "Overview",
+    labelKey: "overview",
     href: "/dashboard/customer",
     icon: LayoutDashboard,
     exact: true,
   },
   {
     label: "My Cart",
+    labelKey: "myCart",
     href: "/dashboard/customer/cart",
     icon: ShoppingCart,
   },
   {
     label: "Checkout",
+    labelKey: "checkout",
     href: "/dashboard/customer/checkout",
     icon: CreditCard,
   },
-  { label: "My Orders", href: "/dashboard/customer/orders", icon: Package },
+  {
+    label: "My Orders",
+    labelKey: "myOrders",
+    href: "/dashboard/customer/orders",
+    icon: Package,
+  },
   {
     label: "Profile",
+    labelKey: "profile",
     href: "/dashboard/customer/profile",
     icon: UserRound,
   },

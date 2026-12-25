@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { LayoutDashboard, LogOut, ShoppingBasket, User } from "lucide-react";
 
 import { useAuth } from "@/contexts/auth-context";
@@ -22,6 +23,7 @@ interface MobileMenuProps {
 export function MobileMenu({ onNavigate }: MobileMenuProps) {
   const { user, signOut } = useAuth();
   const pathname = usePathname();
+  const t = useTranslations("nav");
   const links = getNavLinks(user);
 
   return (
@@ -34,11 +36,14 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
           Green<span className="text-primary">Basket</span>
         </SheetTitle>
         <SheetDescription className="sr-only">
-          GreenBasket navigation menu
+          {t("mobileMenu.description")}
         </SheetDescription>
       </SheetHeader>
 
-      <nav aria-label="Mobile navigation" className="flex flex-col gap-1 px-4">
+      <nav
+        aria-label={t("mobileMenu.ariaLabel")}
+        className="flex flex-col gap-1 px-4"
+      >
         {links.map((link) => {
           const active =
             link.href === "/"
@@ -54,7 +59,7 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
                 active ? "bg-primary/10 text-primary" : "hover:bg-muted"
               }`}
             >
-              {link.label}
+              {t(`links.${link.key}`)}
             </Link>
           );
         })}
@@ -67,7 +72,7 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
           className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
         >
           <User aria-hidden="true" className="size-4" />
-          Profile
+          {t("profile.profile")}
         </Link>
         <button
           type="button"
@@ -78,7 +83,7 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
           className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
         >
           <LogOut aria-hidden="true" className="size-4" />
-          Log out
+          {t("profile.signOut")}
         </button>
         {user ? (
           <Link
@@ -87,7 +92,7 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
             className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
           >
             <LayoutDashboard aria-hidden="true" className="size-4" />
-            Dashboard
+            {t("links.dashboard")}
           </Link>
         ) : null}
       </div>

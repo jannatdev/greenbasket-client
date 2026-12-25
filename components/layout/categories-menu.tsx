@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronRight, LayoutGrid } from "lucide-react";
 
 import { categories } from "@/lib/data/categories";
+import { useCategoryLabel } from "@/lib/i18n/product-labels";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,11 +19,14 @@ import {
  * category menu (each item links to the shop with that category).
  */
 export function CategoriesMenu() {
+  const t = useTranslations("nav");
+  const categoryLabel = useCategoryLabel();
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="group flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap transition-colors outline-none hover:bg-white/10">
         <LayoutGrid aria-hidden="true" className="size-4" />
-        Categories
+        {t("categoriesMenu.label")}
         <ChevronDown
           aria-hidden="true"
           className="size-3.5 transition-transform group-data-popup-open:rotate-180"
@@ -44,7 +49,7 @@ export function CategoriesMenu() {
               <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Icon aria-hidden="true" className="size-4" />
               </span>
-              {category.name}
+              {categoryLabel(category.slug)}
             </DropdownMenuItem>
           );
         })}
@@ -55,7 +60,7 @@ export function CategoriesMenu() {
           render={<Link href="/shop" />}
           className="gap-2 px-2 py-2 text-sm font-semibold text-primary"
         >
-          View All Categories
+          {t("categoriesMenu.viewAll")}
           <ChevronRight aria-hidden="true" className="size-4" />
         </DropdownMenuItem>
       </DropdownMenuContent>

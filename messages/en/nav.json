@@ -1,0 +1,84 @@
+{
+  "links": {
+    "home": "Home",
+    "shop": "Shop",
+    "dashboard": "Dashboard",
+    "login": "Login",
+    "register": "Register"
+  },
+  "languageSwitcher": {
+    "label": "Change language"
+  },
+  "search": {
+    "placeholder": "Search for products",
+    "label": "Search for products",
+    "submit": "Search"
+  },
+  "homeLink": "GreenBasket home",
+  "profile": {
+    "menuLabel": "Open profile menu",
+    "profile": "Profile",
+    "signOut": "Log out"
+  },
+  "cart": {
+    "label": "Shopping cart with {count, plural, =0 {items} one {item} other {items}}"
+  },
+  "topBar": {
+    "ticker1": "🛒 Shop Your Daily Essentials Online!",
+    "ticker2": "🎉 Special Discounts on Selected Products",
+    "welcomePrefix": "Welcome,",
+    "tagline": "Farm-fresh groceries, delivered daily"
+  },
+  "mobileMenu": {
+    "description": "GreenBasket navigation menu",
+    "ariaLabel": "Mobile navigation"
+  },
+  "bottomNav": {
+    "ariaLabel": "Main navigation",
+    "menu": "Menu",
+    "menuLabel": "Open navigation menu"
+  },
+  "categoriesMenu": {
+    "label": "Categories",
+    "viewAll": "View All Categories"
+  },
+  "footer": {
+    "ariaLabel": "Site footer",
+    "tagline": "What's inside: New Arrivals, Exclusive Sales, News & Mores",
+    "emailPlaceholder": "Email Address",
+    "emailLabel": "Email address",
+    "subscribeLabel": "Subscribe",
+    "subscribeError": {
+      "title": "Enter a valid email",
+      "description": "Please type a valid email address to subscribe."
+    },
+    "subscribeSuccess": {
+      "title": "You're subscribed!",
+      "description": "Offers and updates will be sent to {email}."
+    },
+    "storesTitle": "Our Stores",
+    "stores": {
+      "delivery": "Delivery Information",
+      "privacy": "Privacy Policy",
+      "terms": "Terms & Conditions",
+      "support": "Support Center",
+      "careers": "Careers"
+    },
+    "categoriesTitle": "Shop Categories",
+    "categoryLinks": {
+      "contact": "Contact Us",
+      "info": "Information",
+      "about": "About Us",
+      "careers": "Careers",
+      "stories": "Nest Stories"
+    },
+    "helpTitle": "Need Help? / Contact Us",
+    "addressLine1": "258 Daniel Street, 2589 Phones Line",
+    "addressLine2": "Berlin, Germany",
+    "callHours": "Call us between 8:00 AM - 12PM",
+    "liveChat": "Live Chat",
+    "chatExperts": "Chat With an Experts",
+    "copyright": "© 2026 GreenBasket. All rights reserved.",
+    "bottomTagline": "Fresh organic groceries, delivered to your door."
+  }
+}

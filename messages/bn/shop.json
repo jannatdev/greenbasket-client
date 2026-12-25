@@ -1,0 +1,117 @@
+{
+  "categories": {
+    "vegetables": "সবজি",
+    "fruits": "তাজা ফল",
+    "dairy-eggs": "দুধ ও ডিম",
+    "bakery": "বেকারি",
+    "meat-fish": "মাছ ও মাংস",
+    "beverages": "পানীয়",
+    "snacks": "স্ন্যাকস",
+    "pantry": "প্যান্ট্রি সামগ্রী"
+  },
+  "units": {
+    "kg": "1 কেজি",
+    "g": "500 গ্রাম",
+    "litre": "1 লিটার",
+    "ml": "500 মিলি",
+    "piece": "1 পিস",
+    "dozen": "1 ডজন",
+    "pack": "1 প্যাক"
+  },
+  "page": {
+    "title": "শপ",
+    "subtitle": "স্থানীয় দোকান থেকে তাজা খাদ্যসামগ্রী — বিভাগ অনুযায়ী ফিল্টার করে আপনার পছন্দমতো ঘুরে দেখুন।",
+    "loadingProduct": "পণ্য লোড হচ্ছে…"
+  },
+  "filter": {
+    "all": "সব",
+    "byCategory": "বিভাগ অনুযায়ী পণ্য ফিল্টার করুন"
+  },
+  "common": {
+    "browseAllProducts": "সব পণ্য ঘুরে দেখুন",
+    "browseProducts": "পণ্য ঘুরে দেখুন",
+    "continueShopping": "কেনাকাটা চালিয়ে যান",
+    "tryAgain": "আবার চেষ্টা করুন",
+    "showAllProducts": "সব পণ্য দেখুন",
+    "outOfStock": "স্টকে নেই",
+    "inStock": "স্টকে আছে",
+    "discountBadge": "-{discount}% ছাড়",
+    "ratingAriaLabel": "5 এর মধ্যে 5 তারকা দেওয়া হয়েছে"
+  },
+  "browser": {
+    "storeNotFound": "দোকান পাওয়া যায়নি",
+    "storeNotFoundMessage": "এই দোকানটি বিদ্যমান নেই অথবা সরিয়ে ফেলা হয়েছে।",
+    "storeFetchFallback": "দোকান পাওয়া যায়নি।",
+    "loadFallback": "পণ্যগুলো লোড করা যায়নি।",
+    "loadErrorTitle": "পণ্যগুলো লোড করা যায়নি",
+    "storeBannerAlt": "{name} ব্যানার",
+    "openForOrders": "অর্ডারের জন্য খোলা",
+    "temporarilyClosed": "সাময়িকভাবে বন্ধ",
+    "productCount": "{count, plural, =0 {#টি পণ্য} one {#টি পণ্য} other {#টি পণ্য}}",
+    "noMatches": "কোনো মিল নেই",
+    "noProducts": "কোনো পণ্য নেই",
+    "showing": "{total}টি পণ্যের মধ্যে {start}–{end} দেখানো হচ্ছে",
+    "emptySearchTitle": "\"{query}\" সাথে মিলে এমন কোনো পণ্য নেই",
+    "emptyStoreTitle": "এই দোকানে এখনো কোনো পণ্য নেই",
+    "emptyNoneTitle": "এখনো কোনো পণ্য নেই",
+    "emptyCategoryTitle": "{category} বিভাগে কোনো পণ্য নেই",
+    "emptySearchHint": "বানান দেখে নিন অথবা অন্য কোনো কীওয়ার্ড দিয়ে চেষ্টা করুন, অথবা পুরো তালিকাটি ঘুরে দেখুন।",
+    "emptyStoreHint": "এই দোকান যখন তাজা খাদ্যসামগ্রী যোগ করবে, সেগুলো এখানে দেখা যাবে।",
+    "emptyNoneHint": "দোকানগুলো যখন তাজা খাদ্যসামগ্রী যোগ করবে, সেগুলো এখানে দেখা যাবে।",
+    "emptyCategoryHint": "আরও ঘুরে দেখতে অন্য কোনো বিভাগ বেছে নিন।"
+  },
+  "card": {
+    "viewDetails": "বিস্তারিত দেখুন"
+  },
+  "details": {
+    "home": "হোম",
+    "products": "পণ্য",
+    "current": "পণ্যের বিস্তারিত",
+    "loadFallback": "পণ্যটি লোড করা যায়নি।",
+    "notFound": "পণ্য পাওয়া যায়নি",
+    "notFoundHint": "পণ্যটি সরিয়ে ফেলা হয়েছে অথবা লিংকটি আর কাজ করছে না।",
+    "addedToCart": "কার্টে যোগ করা হয়েছে",
+    "addedToCartDescription": "{quantity} × {name} আপনার কার্টে যোগ করা হয়েছে।",
+    "addToCartErrorTitle": "কার্টে যোগ করা যায়নি",
+    "addToCartErrorDescription": "আপনার কার্ট আপডেট করার সময় কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+    "inStockCount": "স্টকে আছে · {count}টি অবশিষ্ট",
+    "description": "বর্ণনা",
+    "store": "দোকান",
+    "inactive": "নিষ্ক্রিয়",
+    "activeStore": "সক্রিয় দোকান",
+    "noStoreInfo": "এই পণ্যের সাথে দোকানের তথ্য এখনো যুক্ত করা হয়নি।",
+    "quantity": "পরিমাণ",
+    "decreaseQuantity": "পরিমাণ কমান",
+    "increaseQuantity": "পরিমাণ বাড়ান",
+    "addToCart": "কার্টে যোগ করুন"
+  },
+  "pagination": {
+    "nav": "শপের পাতা নেভিগেশন",
+    "previous": "আগের পাতা",
+    "next": "পরের পাতা",
+    "page": "পাতা {page}",
+    "pageOf": "পাতা {page} / {pageCount}",
+    "goToPage": "যে পাতায় যান",
+    "go": "যান"
+  },
+  "cart": {
+    "title": "শপিং কার্ট",
+    "itemCount": "{count, plural, =0 {এখনো কোনো আইটেম নেই।} one {আপনার কার্টে #টি আইটেম।} other {আপনার কার্টে #টি আইটেম।}}",
+    "emptyTitle": "আপনার কার্ট খালি",
+    "emptyDescription": "শপ থেকে তাজা খাদ্যসামগ্রী যোগ করুন, সেগুলো এখানে দেখা যাবে।",
+    "itemsTitle": "কার্টের আইটেম",
+    "itemsDescription": "অর্ডার দেওয়ার পরেই আইটেমগুলো সংরক্ষিত হয়।",
+    "clear": "কার্ট খালি করুন",
+    "perUnit": "প্রতি {unit}",
+    "removeItem": "কার্ট থেকে {name} সরান",
+    "decreaseQuantity": "{name}-এর পরিমাণ কমান",
+    "increaseQuantity": "{name}-এর পরিমাণ বাড়ান",
+    "summaryTitle": "অর্ডার সারসংক্ষেপ",
+    "summaryDescription": "এই কার্টের আনুমানিক মোট।",
+    "items": "আইটেম",
+    "subtotal": "উপমোট",
+    "deliveryCharge": "ডেলিভারি চার্জ",
+    "totalPayable": "মোট পরিশোধযোগ্য",
+    "checkout": "চেকআউট এগিয়ে যান"
+  }
+}

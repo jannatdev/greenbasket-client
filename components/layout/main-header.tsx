@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   ChevronDown,
   LogOut,
@@ -14,6 +15,7 @@ import {
 
 import { useAuth } from "@/contexts/auth-context";
 import { useCart } from "@/contexts/cart-context";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +31,9 @@ import { Input } from "@/components/ui/input";
 
 function ProfileDropdown() {
   const { user, signOut } = useAuth();
+  const t = useTranslations("nav");
+  // Role display names live in the shared `dashboard` namespace (roles.*).
+  const td = useTranslations("dashboard");
   if (!user) return null;
 
   const initials = user.name
@@ -41,7 +46,7 @@ function ProfileDropdown() {
   return (
      <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Open profile menu"
+        aria-label={t("profile.menuLabel")}
         className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 transition-colors outline-none hover:bg-muted"
       >
         <Avatar size="sm">
@@ -68,7 +73,7 @@ function ProfileDropdown() {
           <DropdownMenuLabel className="text-foreground">
             {user.name}
             <span className="block font-normal capitalize text-muted-foreground">
-              {user.role}
+              {td(`roles.${user.role}`)}
             </span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
@@ -81,7 +86,7 @@ function ProfileDropdown() {
             className="gap-2"
           >
             <User aria-hidden="true" />
-            Profile
+            {t("profile.profile")}
           </DropdownMenuItem>
 
           <DropdownMenuItem
@@ -90,7 +95,7 @@ function ProfileDropdown() {
             className="gap-2"
           >
             <LogOut aria-hidden="true" />
-            Log out
+            {t("profile.signOut")}
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
@@ -100,11 +105,12 @@ function ProfileDropdown() {
 
 function CartButton() {
   const { count } = useCart();
+  const t = useTranslations("nav");
 
   return (
     <Link
       href="/cart"
-      aria-label={`Shopping cart with ${count} item${count === 1 ? "" : "s"}`}
+      aria-label={t("cart.label", { count })}
       className="relative flex size-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted"
     >
       <ShoppingCart aria-hidden="true" className="size-5" />
@@ -122,6 +128,7 @@ export function MainHeader() {
   const router = useRouter();
   const { user } = useAuth();
   const [query, setQuery] = useState("");
+  const t = useTranslations("nav");
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -135,7 +142,7 @@ export function MainHeader() {
         <Link
           href="/"
           className="order-1 flex shrink-0 items-center gap-2.5"
-          aria-label="GreenBasket home"
+          aria-label={t("homeLink")}
         >
           <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <ShoppingBasket aria-hidden="true" className="size-5" />
@@ -155,8 +162,8 @@ export function MainHeader() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search for products"
-              aria-label="Search for products"
+              placeholder={t("search.placeholder")}
+              aria-label={t("search.label")}
               className="h-11 rounded-full bg-background pr-28 pl-5 md:text-sm"
             />
             <Button
@@ -165,12 +172,13 @@ export function MainHeader() {
               className="absolute top-1/2 right-1.5 -translate-y-1/2 gap-1.5 rounded-full px-4"
             >
               <Search aria-hidden="true" />
-              <span className="hidden sm:inline">Search</span>
+              <span className="hidden sm:inline">{t("search.submit")}</span>
             </Button>
           </div>
         </form>
 
         <div className="order-2 ml-auto flex items-center gap-2 lg:order-3 lg:ml-0">
+          <LanguageSwitcher />
           {user ? <ProfileDropdown /> : null}
           <CartButton />
         </div>

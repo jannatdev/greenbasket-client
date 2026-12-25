@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   ArrowRight,
   MapPin,
@@ -17,21 +18,23 @@ import { toast } from "@/components/ui/toast";
 /** Same loose check the auth forms use before submitting. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** Keys of `footer.stores` in `messages/<locale>/nav.json`. */
 const storeLinks = [
-  { label: "Delivery Information", href: "#" },
-  { label: "Privacy Policy", href: "#" },
-  { label: "Terms & Conditions", href: "#" },
-  { label: "Support Center", href: "#" },
-  { label: "Careers", href: "#" },
-];
+  { key: "delivery", href: "#" },
+  { key: "privacy", href: "#" },
+  { key: "terms", href: "#" },
+  { key: "support", href: "#" },
+  { key: "careers", href: "#" },
+] as const;
 
+/** Keys of `footer.categoryLinks` in `messages/<locale>/nav.json`. */
 const categoryLinks = [
-  { label: "Contact Us", href: "#" },
-  { label: "Information", href: "#" },
-  { label: "About Us", href: "#" },
-  { label: "Careers", href: "#" },
-  { label: "Nest Stories", href: "#" },
-];
+  { key: "contact", href: "#" },
+  { key: "info", href: "#" },
+  { key: "about", href: "#" },
+  { key: "careers", href: "#" },
+  { key: "stories", href: "#" },
+] as const;
 
 /** Minimal brand glyphs — lucide-react does not ship social icons. */
 function FacebookIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -106,6 +109,8 @@ const socials = [
  * link columns, a contact column, and a copyright bar at the bottom.
  */
 export function SiteFooter() {
+  const t = useTranslations("nav");
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -115,23 +120,23 @@ export function SiteFooter() {
     if (!EMAIL_PATTERN.test(email)) {
       toast.add({
         type: "error",
-        title: "Enter a valid email",
-        description: "Please type a valid email address to subscribe.",
+        title: t("footer.subscribeError.title"),
+        description: t("footer.subscribeError.description"),
       });
       return;
     }
 
     toast.add({
       type: "success",
-      title: "You're subscribed!",
-      description: `Offers and updates will be sent to ${email}.`,
+      title: t("footer.subscribeSuccess.title"),
+      description: t("footer.subscribeSuccess.description", { email }),
     });
     form.reset();
   };
 
   return (
     <footer
-      aria-label="Site footer"
+      aria-label={t("footer.ariaLabel")}
       className="w-full bg-foreground text-background"
     >
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1.5fr] lg:gap-8">
@@ -140,7 +145,7 @@ export function SiteFooter() {
           <Link
             href="/"
             className="flex items-center gap-2.5"
-            aria-label="GreenBasket home"
+            aria-label={t("homeLink")}
           >
             <span className="flex size-10 items-center justify-center rounded-full bg-secondary">
               <ShoppingBasket
@@ -154,7 +159,7 @@ export function SiteFooter() {
           </Link>
 
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-background/60">
-            What&apos;s inside: New Arrivals, Exclusive Sales, News &amp; Mores
+            {t("footer.tagline")}
           </p>
 
           <form
@@ -165,13 +170,13 @@ export function SiteFooter() {
             <Input
               type="email"
               name="email"
-              placeholder="Email Address"
-              aria-label="Email address"
+              placeholder={t("footer.emailPlaceholder")}
+              aria-label={t("footer.emailLabel")}
               className="h-9 min-w-0 flex-1 rounded-md border-0 bg-transparent px-0 text-sm text-foreground shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent md:text-sm"
             />
             <Button
               type="submit"
-              aria-label="Subscribe"
+              aria-label={t("footer.subscribeLabel")}
               className="size-9 shrink-0 rounded-md bg-secondary p-0 text-secondary-foreground"
             >
               <ArrowRight aria-hidden="true" className="size-4" />
@@ -198,16 +203,18 @@ export function SiteFooter() {
         </div>
 
         {/* Our Stores. */}
-        <nav aria-label="Our Stores">
-          <h2 className="text-base font-bold text-background">Our Stores</h2>
+        <nav aria-label={t("footer.storesTitle")}>
+          <h2 className="text-base font-bold text-background">
+            {t("footer.storesTitle")}
+          </h2>
           <ul className="mt-5 space-y-3">
             {storeLinks.map((link) => (
-              <li key={link.label}>
+              <li key={link.key}>
                 <Link
                   href={link.href}
                   className="text-sm text-background/60 transition-colors hover:text-background"
                 >
-                  {link.label}
+                  {t(`footer.stores.${link.key}`)}
                 </Link>
               </li>
             ))}
@@ -215,16 +222,18 @@ export function SiteFooter() {
         </nav>
 
         {/* Shop Categories. */}
-        <nav aria-label="Shop Categories">
-          <h2 className="text-base font-bold text-background">Shop Categories</h2>
+        <nav aria-label={t("footer.categoriesTitle")}>
+          <h2 className="text-base font-bold text-background">
+            {t("footer.categoriesTitle")}
+          </h2>
           <ul className="mt-5 space-y-3">
             {categoryLinks.map((link) => (
-              <li key={link.label}>
+              <li key={link.key}>
                 <Link
                   href={link.href}
                   className="text-sm text-background/60 transition-colors hover:text-background"
                 >
-                  {link.label}
+                  {t(`footer.categoryLinks.${link.key}`)}
                 </Link>
               </li>
             ))}
@@ -234,7 +243,7 @@ export function SiteFooter() {
         {/* Contact column. */}
         <div>
           <h2 className="text-base font-bold text-background">
-            Need Help? / Contact Us
+            {t("footer.helpTitle")}
           </h2>
 
           <ul className="mt-5 space-y-5">
@@ -244,9 +253,9 @@ export function SiteFooter() {
                 className="mt-0.5 size-6 shrink-0 text-secondary"
               />
               <p className="text-sm leading-6 text-background/80">
-                258 Daniel Street, 2589 Phones Line
+                {t("footer.addressLine1")}
                 <br />
-                Berlin, Germany
+                {t("footer.addressLine2")}
               </p>
             </li>
 
@@ -256,7 +265,7 @@ export function SiteFooter() {
                 className="mt-0.5 size-6 shrink-0 text-secondary"
               />
               <div className="text-sm leading-6">
-                <p className="text-background/80">Call us between 8:00 AM - 12PM</p>
+                <p className="text-background/80">{t("footer.callHours")}</p>
                 <a
                   href="tel:+2589631583228"
                   className="font-bold text-secondary"
@@ -272,8 +281,8 @@ export function SiteFooter() {
                 className="mt-0.5 size-6 shrink-0 text-secondary"
               />
               <div className="text-sm leading-6">
-                <p className="text-background/80">Live Chat</p>
-                <p className="text-background/80">Chat With an Experts</p>
+                <p className="text-background/80">{t("footer.liveChat")}</p>
+                <p className="text-background/80">{t("footer.chatExperts")}</p>
               </div>
             </li>
           </ul>
@@ -284,10 +293,10 @@ export function SiteFooter() {
       <div className="border-t border-background/10">
         <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-2 px-4 py-5 text-center sm:flex-row sm:text-left">
           <p className="text-xs text-background/50">
-            © 2026 GreenBasket. All rights reserved.
+            {t("footer.copyright")}
           </p>
           <p className="text-xs text-background/50">
-            Fresh organic groceries, delivered to your door.
+            {t("footer.bottomTagline")}
           </p>
         </div>
       </div>

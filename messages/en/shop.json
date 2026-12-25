@@ -1,0 +1,117 @@
+{
+  "categories": {
+    "vegetables": "Vegetables",
+    "fruits": "Fresh Fruits",
+    "dairy-eggs": "Dairy & Eggs",
+    "bakery": "Bakery",
+    "meat-fish": "Meat & Fish",
+    "beverages": "Beverages",
+    "snacks": "Snacks",
+    "pantry": "Pantry Staples"
+  },
+  "units": {
+    "kg": "1 kg",
+    "g": "500 g",
+    "litre": "1 litre",
+    "ml": "500 ml",
+    "piece": "1 piece",
+    "dozen": "1 dozen",
+    "pack": "1 pack"
+  },
+  "page": {
+    "title": "Shop",
+    "subtitle": "Fresh groceries from local stores — filter by category and browse at your own pace.",
+    "loadingProduct": "Loading product…"
+  },
+  "filter": {
+    "all": "All",
+    "byCategory": "Filter products by category"
+  },
+  "common": {
+    "browseAllProducts": "Browse all products",
+    "browseProducts": "Browse products",
+    "continueShopping": "Continue shopping",
+    "tryAgain": "Try again",
+    "showAllProducts": "Show all products",
+    "outOfStock": "Out of Stock",
+    "inStock": "In Stock",
+    "discountBadge": "-{discount}% OFF",
+    "ratingAriaLabel": "Rated 5 out of 5 stars"
+  },
+  "browser": {
+    "storeNotFound": "Store not found",
+    "storeNotFoundMessage": "This store does not exist or was removed.",
+    "storeFetchFallback": "Store not found.",
+    "loadFallback": "Products could not be loaded.",
+    "loadErrorTitle": "Products could not be loaded",
+    "storeBannerAlt": "{name} banner",
+    "openForOrders": "Open for orders",
+    "temporarilyClosed": "Temporarily closed",
+    "productCount": "{count, plural, =0 {# product} one {# product} other {# products}}",
+    "noMatches": "No matches",
+    "noProducts": "No products",
+    "showing": "Showing {start}–{end} of {total} products",
+    "emptySearchTitle": "No products match \"{query}\"",
+    "emptyStoreTitle": "This store has no products yet",
+    "emptyNoneTitle": "No products yet",
+    "emptyCategoryTitle": "No products in {category}",
+    "emptySearchHint": "Check the spelling or try a different keyword, or browse the full catalogue.",
+    "emptyStoreHint": "Fresh groceries will appear here as soon as this store adds them.",
+    "emptyNoneHint": "Fresh groceries will appear here as soon as stores add them.",
+    "emptyCategoryHint": "Try another category to keep browsing."
+  },
+  "card": {
+    "viewDetails": "View Details"
+  },
+  "details": {
+    "home": "Home",
+    "products": "Products",
+    "current": "Product Details",
+    "loadFallback": "The product could not be loaded.",
+    "notFound": "Product not found",
+    "notFoundHint": "This product may have been removed or the link is out of date.",
+    "addedToCart": "Added to cart",
+    "addedToCartDescription": "{quantity} × {name} added to your cart.",
+    "addToCartErrorTitle": "Could not add to cart",
+    "addToCartErrorDescription": "Something went wrong while updating your cart. Try again.",
+    "inStockCount": "In Stock · {count} available",
+    "description": "Description",
+    "store": "Store",
+    "inactive": "Inactive",
+    "activeStore": "Active store",
+    "noStoreInfo": "Store information isn't linked to this product yet.",
+    "quantity": "Quantity",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "addToCart": "Add to Cart"
+  },
+  "pagination": {
+    "nav": "Shop pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {page}",
+    "pageOf": "Page {page} of {pageCount}",
+    "goToPage": "Go to page",
+    "go": "Go"
+  },
+  "cart": {
+    "title": "Shopping Cart",
+    "itemCount": "{count, plural, =0 {No items yet.} one {# item in your cart.} other {# items in your cart.}}",
+    "emptyTitle": "Your cart is empty",
+    "emptyDescription": "Add fresh groceries from the shop and they will show up here.",
+    "itemsTitle": "Cart items",
+    "itemsDescription": "Items are reserved only after the order is placed.",
+    "clear": "Clear cart",
+    "perUnit": "per {unit}",
+    "removeItem": "Remove {name} from cart",
+    "decreaseQuantity": "Decrease quantity of {name}",
+    "increaseQuantity": "Increase quantity of {name}",
+    "summaryTitle": "Order summary",
+    "summaryDescription": "Estimated totals for this cart.",
+    "items": "Items",
+    "subtotal": "Subtotal",
+    "deliveryCharge": "Delivery charge",
+    "totalPayable": "Total payable",
+    "checkout": "Proceed to checkout"
+  }
+}

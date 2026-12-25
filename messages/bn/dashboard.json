@@ -1,0 +1,41 @@
+{
+  "roles": {
+    "admin": "অ্যাডমিন",
+    "store-manager": "স্টোর ম্যানেজার",
+    "normal-user": "গ্রাহক"
+  },
+  "navItems": {
+    "overview": "সারসংক্ষেপ",
+    "managers": "ম্যানেজার",
+    "transactions": "লেনদেন",
+    "profile": "প্রোফাইল",
+    "myStore": "আমার স্টোর",
+    "products": "পণ্য",
+    "addProduct": "পণ্য যোগ করুন",
+    "orders": "অর্ডার",
+    "myCart": "আমার কার্ট",
+    "checkout": "চেকআউট",
+    "myOrders": "আমার অর্ডার"
+  },
+  "actions": {
+    "profile": "প্রোফাইল",
+    "logout": "লগ আউট"
+  },
+  "sidebar": {
+    "menu": "মেনু",
+    "homeDashboardAria": "{role} ড্যাশবোর্ড"
+  },
+  "breadcrumbs": {
+    "home": "হোম",
+    "dashboard": "ড্যাশবোর্ড"
+  },
+  "notifications": {
+    "label": "নোটিফিকেশন",
+    "new": "নতুন",
+    "emptyTitle": "কোনো নতুন নোটিফিকেশন নেই",
+    "emptyDescription": "অর্ডার, স্টক ও পেমেন্ট সংক্রান্ত এলার্ট এখানে দেখা যাবে।"
+  },
+  "userMenu": {
+    "openAria": "ব্যবহারকারী মেনু খুলুন"
+  }
+}

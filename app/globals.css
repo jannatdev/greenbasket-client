@@ -150,3 +150,10 @@
     @apply font-sans;
   }
 }
+
+/* Bangla typography: when the language provider marks the document as
+   `bn`, the sans stack switches to Hind Siliguri (loaded by next/font as
+   `--font-bangla` on <html>). English keeps the existing stack. */
+html[lang="bn"] {
+  --font-sans: var(--font-bangla);
+}

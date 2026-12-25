@@ -8,18 +8,21 @@ import type { AuthUser, NavLink } from "@/lib/types";
  */
 export function getNavLinks(user: AuthUser | null): NavLink[] {
   const base: NavLink[] = [
-    { label: "Home", href: "/" },
-    { label: "Shop", href: "/shop" },
+    { key: "home", label: "Home", href: "/" },
+    { key: "shop", label: "Shop", href: "/shop" },
   ];
 
   if (user) {
-    return [...base, { label: "Dashboard", href: dashboardRoot(user.role) }];
+    return [
+      ...base,
+      { key: "dashboard", label: "Dashboard", href: dashboardRoot(user.role) },
+    ];
   }
 
   return [
     ...base,
-    { label: "Login", href: "/login" },
-    { label: "Register", href: "/register" },
+    { key: "login", label: "Login", href: "/login" },
+    { key: "register", label: "Register", href: "/register" },
   ];
 }
 

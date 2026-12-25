@@ -1,0 +1,84 @@
+{
+  "links": {
+    "home": "হোম",
+    "shop": "শপ",
+    "dashboard": "ড্যাশবোর্ড",
+    "login": "লগইন",
+    "register": "নিবন্ধন"
+  },
+  "languageSwitcher": {
+    "label": "ভাষা পরিবর্তন করুন"
+  },
+  "search": {
+    "placeholder": "পণ্য খুঁজুন",
+    "label": "পণ্য খুঁজুন",
+    "submit": "খুঁজুন"
+  },
+  "homeLink": "GreenBasket হোম",
+  "profile": {
+    "menuLabel": "প্রোফাইল মেনু খুলুন",
+    "profile": "প্রোফাইল",
+    "signOut": "লগ আউট"
+  },
+  "cart": {
+    "label": "শপিং কার্টে {count, plural, =0 {কোনো আইটেম নেই} one {১টি আইটেম} other {#টি আইটেম}}"
+  },
+  "topBar": {
+    "ticker1": "🛒 আপনার প্রতিদিনের প্রয়োজনীয় পণ্য অনলাইনে কিনুন!",
+    "ticker2": "🎉 নির্বাচিত পণ্যে বিশেষ ছাড়",
+    "welcomePrefix": "স্বাগতম,",
+    "tagline": "খামার থেকে তাজা গ্রোসারি, প্রতিদিন ডেলিভারি"
+  },
+  "mobileMenu": {
+    "description": "GreenBasket নেভিগেশন মেনু",
+    "ariaLabel": "মোবাইল নেভিগেশন"
+  },
+  "bottomNav": {
+    "ariaLabel": "প্রধান নেভিগেশন",
+    "menu": "মেনু",
+    "menuLabel": "নেভিগেশন মেনু খুলুন"
+  },
+  "categoriesMenu": {
+    "label": "ক্যাটাগরি",
+    "viewAll": "সব ক্যাটাগরি দেখুন"
+  },
+  "footer": {
+    "ariaLabel": "সাইট ফুটার",
+    "tagline": "যা যা পাবেন: নতুন পণ্য, এক্সক্লুসিভ সেল, নিউস ও আরও অনেক কিছু",
+    "emailPlaceholder": "ইমেইল ঠিকানা",
+    "emailLabel": "ইমেইল ঠিকানা",
+    "subscribeLabel": "সাবস্ক্রাইব করুন",
+    "subscribeError": {
+      "title": "সঠিক ইমেইল দিন",
+      "description": "সাবস্ক্রাইব করতে একটি সঠিক ইমেইল ঠিকানা লিখুন।"
+    },
+    "subscribeSuccess": {
+      "title": "আপনি সাবস্ক্রাইব করেছেন!",
+      "description": "{email} ঠিকানায় অফার ও আপডেট পাঠানো হবে।"
+    },
+    "storesTitle": "আমাদের স্টোর",
+    "stores": {
+      "delivery": "ডেলিভারি তথ্য",
+      "privacy": "গোপনীয়তা নীতি",
+      "terms": "শর্তাবলি",
+      "support": "সাপোর্ট সেন্টার",
+      "careers": "ক্যারিয়ার"
+    },
+    "categoriesTitle": "শপ ক্যাটাগরি",
+    "categoryLinks": {
+      "contact": "যোগাযোগ করুন",
+      "info": "তথ্য",
+      "about": "আমাদের সম্পর্কে",
+      "careers": "ক্যারিয়ার",
+      "stories": "Nest Stories"
+    },
+    "helpTitle": "সাহায্য দরকার? / যোগাযোগ করুন",
+    "addressLine1": "২৫৮ ড্যানিয়েল স্ট্রিট, ২৫৮৯ ফোনস লাইন",
+    "addressLine2": "বার্লিন, জার্মানি",
+    "callHours": "সকাল ৮:০০ - দুপুর ১২টা পর্যন্ত কল করুন",
+    "liveChat": "লাইভ চ্যাট",
+    "chatExperts": "বিশেষজ্ঞদের সাথে চ্যাট করুন",
+    "copyright": "© ২০২৬ GreenBasket। সর্বস্বত্ব সংরক্ষিত।",
+    "bottomTagline": "তাজা জৈব গ্রোসারি, আপনার দরজায় ডেলিভারি।"
+  }
+}

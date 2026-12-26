@@ -170,12 +170,12 @@ export function SpecialOffers() {
             <p className="text-xs font-bold text-destructive [text-shadow:0_1px_2px_rgba(255,255,255,0.5)] sm:text-sm">
               Need New Food?
             </p>
-            <p className="mt-2 text-3xl leading-none font-extrabold tracking-tight text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] sm:text-4xl">
+            <p className="mt-4 text-3xl leading-none font-extrabold tracking-tight text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] sm:text-4xl">
               SPECIAL
               <br />
               OFFER
             </p>
-            <p className="mt-3 text-base leading-tight font-bold text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.45)] sm:text-lg">
+            <p className="mt-4 text-base leading-tight font-bold text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.45)] sm:text-lg">
               2026 ORGANIC
               <br />
               STORE
@@ -186,7 +186,7 @@ export function SpecialOffers() {
               href="/shop"
               className={cn(
                 buttonVariants({ variant: "default" }),
-                "mt-4 h-10 w-full gap-2 px-5 text-sm font-semibold shadow-lg",
+                "mt-10 h-10 w-full gap-2 px-5 text-sm font-semibold shadow-lg",
               )}
             >
               Shop Now

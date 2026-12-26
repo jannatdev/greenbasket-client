@@ -75,7 +75,7 @@ export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }
       });
       // Continue shopping: return to the page that triggered the login
       // (e.g. checkout), otherwise land on the public shop.
-      router.push(readRedirectParam() ?? "/shop");
+      router.push(readRedirectParam() ?? "/home");
     } catch (error) {
       toast.add({
         type: "error",

@@ -26,7 +26,7 @@ export function BottomNav() {
       aria-label={t("bottomNav.ariaLabel")}
       className="bg-primary text-primary-foreground"
     >
-      <div className="relative mx-auto flex h-12 w-full max-w-[1200px] items-center px-4">
+      <div className="relative mx-auto flex h-12 w-full max-w-300 items-center px-4">
         <div className="absolute inset-y-0 left-4 flex items-center gap-1">
           <CategoriesMenu />
           <SheetTrigger

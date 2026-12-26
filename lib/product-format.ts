@@ -38,7 +38,9 @@ export function unitLabel(unit: string): string {
 }
 
 /** Price the customer pays: the discount price when there is one. */
-export function effectivePrice(product: Product): number {
+export function effectivePrice(
+  product: Pick<Product, "price" | "discountPrice">,
+): number {
   return product.discountPrice ?? product.price;
 }
 
@@ -46,7 +48,9 @@ export function effectivePrice(product: Product): number {
  * Whole-number discount, e.g. 10 for a $20 → $18 product.
  * Returns null when the product has no valid discount.
  */
-export function discountPercent(product: Product): number | null {
+export function discountPercent(
+  product: Pick<Product, "price" | "discountPrice">,
+): number | null {
   const { discountPrice, price } = product;
   if (discountPrice === undefined || discountPrice >= price || price <= 0) {
     return null;
@@ -55,7 +59,9 @@ export function discountPercent(product: Product): number | null {
 }
 
 /** A product is purchasable only when it is enabled and has stock. */
-export function isOutOfStock(product: Product): boolean {
+export function isOutOfStock(
+  product: Pick<Product, "isAvailable" | "stock">,
+): boolean {
   return !product.isAvailable || product.stock <= 0;
 }
 

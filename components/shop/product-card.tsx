@@ -3,6 +3,7 @@ import { Package, Star, Store } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { cn } from "cn";
 import {
   BRAND_AMBER,
@@ -32,7 +33,9 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <article className="group flex h-full flex-col rounded-2xl border border-primary/30 bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-      {/* Status row: discount pill (left) + availability (right). */}
+      {/* Status row: discount pill (left) + availability + wishlist heart
+          (right). The heart is a client component; this card stays a
+          server component because every prop it passes is serializable. */}
       <div className="flex items-start justify-between gap-2">
         <div>
           {discount !== null ? (
@@ -44,17 +47,20 @@ export function ProductCard({ product }: ProductCardProps) {
             </span>
           ) : null}
         </div>
-        <Badge
-          variant="outline"
-          className={cn(
-            "border-transparent text-[11px] font-semibold",
-            outOfStock
-              ? "bg-destructive/10 text-destructive"
-              : "bg-accent text-accent-foreground",
-          )}
-        >
-          {outOfStock ? "Out of Stock" : "In Stock"}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge
+            variant="outline"
+            className={cn(
+              "border-transparent text-[11px] font-semibold",
+              outOfStock
+                ? "bg-destructive/10 text-destructive"
+                : "bg-accent text-accent-foreground",
+            )}
+          >
+            {outOfStock ? "Out of Stock" : "In Stock"}
+          </Badge>
+          <WishlistButton product={product} />
+        </div>
       </div>
 
       {/* Product image, centered in the upper half of the card. */}

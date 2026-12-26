@@ -23,6 +23,9 @@
   "cart": {
     "label": "Shopping cart with {count, plural, =0 {items} one {item} other {items}}"
   },
+  "wishlist": {
+    "label": "Wishlist with {count, plural, =0 {items} one {item} other {items}}"
+  },
   "topBar": {
     "ticker1": "🛒 Shop Your Daily Essentials Online!",
     "ticker2": "🎉 Special Discounts on Selected Products",

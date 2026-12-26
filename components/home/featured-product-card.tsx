@@ -19,6 +19,7 @@ import type { Product } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { cn } from "cn";
 
 interface FeaturedProductCardProps {
@@ -103,13 +104,15 @@ export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
 
   return (
     <article className="group flex h-full flex-col rounded-2xl border border-border bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
-      {/* Image with the discount badge in the top-left corner. */}
+      {/* Image with the discount badge in the top-left corner and the
+          wishlist heart in the top-right. */}
       <div className="relative">
         {discount !== null ? (
           <span className="absolute top-0 left-0 z-10 rounded-tl-2xl rounded-br-xl bg-orange-500 px-2.5 py-1 text-[11px] font-bold text-white">
             {discount}% OFF
           </span>
         ) : null}
+        <WishlistButton product={product} className="absolute top-2 right-2 z-10" />
         <div className="flex h-40 items-center justify-center rounded-xl bg-muted/60 p-3">
           {product.image ? (
             <Image

@@ -7,6 +7,7 @@ import AIAssistant from "@/components/ai/aiAssistance";
 import { AuthProvider } from "@/contexts/auth-context";
 import { CartProvider } from "@/contexts/cart-context";
 import { LanguageProvider } from "@/contexts/language-context";
+import { WishlistProvider } from "@/contexts/wishlist-context";
 
 import "./globals.css";
 
@@ -46,18 +47,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             locale after hydration without a page reload. */}
         <LanguageProvider>
           {/* Auth + cart state is app-wide: the checkout flow, the payment
-              result pages and the navbar must all read the same cart. */}
+              result pages and the navbar must all read the same cart.
+              The wishlist rides along so every heart icon and the header
+              badge share one server-synced source of truth. */}
           <AuthProvider>
             <CartProvider>
-              <main className="flex-1">{children}</main>
-              {/* Floating AI grocery assistant — mounted once for the whole
-                  site (it hides itself on the login/register pages), inside
-                  the providers so product cards can use the shared cart.
-                  It reads `usePathname`, so it streams in behind Suspense
-                  (same pattern as navbar.tsx) and keeps routes prerenderable. */}
-              <Suspense fallback={null}>
-                <AIAssistant />
-              </Suspense>
+              <WishlistProvider>
+                <main className="flex-1">{children}</main>
+                {/* Floating AI grocery assistant — mounted once for the whole
+                    site (it hides itself on the login/register pages), inside
+                    the providers so product cards can use the shared cart.
+                    It reads `usePathname`, so it streams in behind Suspense
+                    (same pattern as navbar.tsx) and keeps routes prerenderable. */}
+                <Suspense fallback={null}>
+                  <AIAssistant />
+                </Suspense>
+              </WishlistProvider>
             </CartProvider>
           </AuthProvider>
         </LanguageProvider>

@@ -39,6 +39,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 
 interface ProductDetailsProps {
   id: string;
@@ -235,9 +236,13 @@ export function ProductDetails({ id }: ProductDetailsProps) {
             {unitLabel(product.unit)}
           </p>
 
-          <h1 className="mt-1 text-3xl font-bold text-foreground">
-            {product.name}
-          </h1>
+          <div className="mt-1 flex items-start justify-between gap-3">
+            <h1 className="text-3xl font-bold text-foreground">
+              {product.name}
+            </h1>
+            {/* Save for later — filled heart once the product is saved. */}
+            <WishlistButton product={product} size="md" />
+          </div>
 
           <div
             className="mt-3 flex items-center gap-0.5"

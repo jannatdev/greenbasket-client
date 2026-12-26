@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   ClipboardList,
   CreditCard,
+  Heart,
   LayoutDashboard,
   Package,
   PackagePlus,
@@ -33,6 +34,7 @@ export type DashboardNavItemLabelKey =
   | "addProduct"
   | "orders"
   | "myCart"
+  | "wishlist"
   | "checkout"
   | "myOrders";
 
@@ -156,6 +158,12 @@ const CUSTOMER_NAV: DashboardNavItem[] = [
     labelKey: "myCart",
     href: "/dashboard/customer/cart",
     icon: ShoppingCart,
+  },
+  {
+    label: "Wishlist",
+    labelKey: "wishlist",
+    href: "/wishlist",
+    icon: Heart,
   },
   {
     label: "Checkout",

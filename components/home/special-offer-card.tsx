@@ -13,6 +13,7 @@ import {
   unitLabel,
 } from "@/lib/product-format";
 import type { Product } from "@/lib/types";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 
 /** A product counts as "New" when it was listed within this window. */
 const NEW_WINDOW_DAYS = 14;
@@ -65,31 +66,36 @@ export function SpecialOfferCard({ product }: SpecialOfferCardProps) {
         ) : null}
       </div>
 
-      {/* Product image — links to the product details page. */}
-      <Link
-        href={`/shop/${product._id}`}
-        aria-label={`View ${product.name}`}
-        className="mt-3 flex h-32 items-center justify-center rounded-xl bg-muted/60 p-3 sm:h-36"
-      >
-        {product.image ? (
-          <Image
-            src={product.image}
-            alt={product.name}
-            loading="lazy"
-            width={320}
-            height={240}
-            unoptimized
-            className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <span className="flex size-20 items-center justify-center rounded-full bg-card">
-            <Package
-              aria-hidden="true"
-              className="size-8 text-muted-foreground"
+      {/* Product image — links to the product details page. The wishlist
+          heart sits beside the link (never inside it), so clicking it can
+          never trigger navigation. */}
+      <div className="relative mt-3">
+        <Link
+          href={`/shop/${product._id}`}
+          aria-label={`View ${product.name}`}
+          className="flex h-32 items-center justify-center rounded-xl bg-muted/60 p-3 sm:h-36"
+        >
+          {product.image ? (
+            <Image
+              src={product.image}
+              alt={product.name}
+              loading="lazy"
+              width={320}
+              height={240}
+              unoptimized
+              className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
             />
-          </span>
-        )}
-      </Link>
+          ) : (
+            <span className="flex size-20 items-center justify-center rounded-full bg-card">
+              <Package
+                aria-hidden="true"
+                className="size-8 text-muted-foreground"
+              />
+            </span>
+          )}
+        </Link>
+        <WishlistButton product={product} className="absolute top-2 right-2" />
+      </div>
 
       {/* Prices: struck-through original next to the prominent deal price. */}
       <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">

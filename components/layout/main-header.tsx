@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   ChevronDown,
+  Heart,
   LogOut,
   Search,
   ShoppingBasket,
@@ -15,6 +16,7 @@ import {
 
 import { useAuth } from "@/contexts/auth-context";
 import { useCart } from "@/contexts/cart-context";
+import { useWishlist } from "@/contexts/wishlist-context";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -123,6 +125,27 @@ function CartButton() {
   );
 }
 
+/** Heart shortcut to `/wishlist` with the live saved-product count. */
+function WishlistButton() {
+  const { count } = useWishlist();
+  const t = useTranslations("nav");
+
+  return (
+    <Link
+      href="/wishlist"
+      aria-label={t("wishlist.label", { count })}
+      className="relative flex size-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted"
+    >
+      <Heart aria-hidden="true" className="size-5" />
+      {count > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-semibold text-white">
+          {count}
+        </span>
+      )}
+    </Link>
+  );
+}
+
 /** Level 2: logo, product search bar and action icons. */
 export function MainHeader() {
   const router = useRouter();
@@ -180,6 +203,7 @@ export function MainHeader() {
         <div className="order-2 ml-auto flex items-center gap-2 lg:order-3 lg:ml-0">
           <LanguageSwitcher />
           {user ? <ProfileDropdown /> : null}
+          <WishlistButton />
           <CartButton />
         </div>
       </div>

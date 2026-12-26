@@ -219,7 +219,7 @@ export function SiteFooter() {
           <h2 className="text-base font-bold text-background">
             {t("footer.categoriesTitle")}
           </h2>
-          <ul className="mt-5 space-y-3">
+          <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3">
             {categories.map((category) => (
               <li key={category.slug}>
                 <Link

@@ -17,6 +17,7 @@ import {
 import { useAuth } from "@/contexts/auth-context";
 import { useCart } from "@/contexts/cart-context";
 import { useWishlist } from "@/contexts/wishlist-context";
+import { dashboardProfile } from "@/lib/dashboard-nav";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -84,7 +85,7 @@ function ProfileDropdown() {
 
         <DropdownMenuGroup>
           <DropdownMenuItem
-            render={<Link href="/profile" />}
+            render={<Link href={dashboardProfile(user.role)} />}
             className="gap-2"
           >
             <User aria-hidden="true" />

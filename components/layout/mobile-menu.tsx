@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { LayoutDashboard, LogOut, ShoppingBasket, User } from "lucide-react";
 
 import { useAuth } from "@/contexts/auth-context";
-import { dashboardRoot } from "@/lib/dashboard-nav";
+import { dashboardProfile, dashboardRoot } from "@/lib/dashboard-nav";
 import { getNavLinks } from "@/lib/nav-links";
 import {
   SheetContent,
@@ -67,7 +67,7 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
 
       <div className="mt-auto flex flex-col gap-1 border-t px-4 pt-4">
         <Link
-          href="/profile"
+          href={user ? dashboardProfile(user.role) : "/login"}
           onClick={onNavigate}
           className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
         >

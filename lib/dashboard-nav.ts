@@ -77,6 +77,11 @@ export function dashboardRoot(role: UserRole): string {
   return `/dashboard/${DASHBOARD_SLUGS[role]}`;
 }
 
+/** Path of the profile page inside a role's dashboard, e.g. `/dashboard/customer/profile`. */
+export function dashboardProfile(role: UserRole): string {
+  return `${dashboardRoot(role)}/profile`;
+}
+
 const ADMIN_NAV: DashboardNavItem[] = [
   {
     label: "Overview",

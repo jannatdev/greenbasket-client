@@ -28,21 +28,23 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           sizes="50vw"
           className="object-cover"
         />
+        {/* Light scrim instead of a dark gradient: keeps the promo photo
+            bright while giving the copy on the left a readable backdrop. */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10"
+          className="absolute inset-0 bg-gradient-to-r from-white/85 via-white/40 to-transparent"
         />
-        <div className="relative z-10 flex h-full flex-col justify-between p-10 text-white">
+        <div className="relative z-10 flex h-full flex-col justify-between p-10 text-foreground">
           <Link
             href="/"
             className="flex w-fit items-center gap-2.5"
             aria-label="GreenBasket home"
           >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground ring-1 ring-white/20">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground ring-1 ring-black/5">
               <ShoppingBasket aria-hidden="true" className="size-5" />
             </span>
             <span className="text-xl font-extrabold tracking-tight">
-              Green<span className="text-[#8DBF67]">Basket</span>
+              Green<span className="text-primary">Basket</span>
             </span>
           </Link>
 
@@ -54,11 +56,11 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               {HIGHLIGHTS.map((item) => (
                 <li
                   key={item}
-                  className="flex items-center gap-2.5 text-sm text-white/90"
+                  className="flex items-center gap-2.5 text-sm text-foreground/80"
                 >
                   <span
                     aria-hidden="true"
-                    className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30"
+                    className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary ring-1 ring-primary/25"
                   >
                     <Check className="size-3" />
                   </span>
@@ -68,7 +70,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             </ul>
           </div>
 
-          <p className="text-xs text-white/60">
+          <p className="text-xs text-foreground/60">
             © GreenBasket. Freshness you can trust.
           </p>
         </div>

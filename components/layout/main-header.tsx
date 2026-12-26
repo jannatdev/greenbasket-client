@@ -47,29 +47,39 @@ function ProfileDropdown() {
     .toUpperCase();
 
   return (
-     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t("profile.menuLabel")}
-        className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 transition-colors outline-none hover:bg-muted"
-      >
-        <Avatar size="sm">
-          {user.image ? (
-            <AvatarImage src={user.image} alt={user.name} />
-          ) : null}
-          <AvatarFallback className="bg-primary/10 font-semibold text-primary">
-            {initials}
-          </AvatarFallback>
-        </Avatar>
+    <DropdownMenu>
+      <span className="flex items-center gap-1 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-muted">
+        {/* The profile button navigates straight to the role's dashboard
+            profile page; only the chevron opens the dropdown menu. */}
+        <Link
+          href={dashboardProfile(user.role)}
+          aria-label={t("profile.profile")}
+          className="flex items-center gap-2 outline-none"
+        >
+          <Avatar size="sm">
+            {user.image ? (
+              <AvatarImage src={user.image} alt={user.name} />
+            ) : null}
+            <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
 
-        <span className="hidden max-w-28 truncate text-sm font-medium md:inline">
-          {user.name}
-        </span>
+          <span className="hidden max-w-28 truncate text-sm font-medium md:inline">
+            {user.name}
+          </span>
+        </Link>
 
-        <ChevronDown
-          aria-hidden="true"
-          className="size-3.5 text-muted-foreground"
-        />
-      </DropdownMenuTrigger>
+        <DropdownMenuTrigger
+          aria-label={t("profile.menuLabel")}
+          className="flex size-6 items-center justify-center rounded-md transition-colors outline-none hover:bg-muted"
+        >
+          <ChevronDown
+            aria-hidden="true"
+            className="size-3.5 text-muted-foreground"
+          />
+        </DropdownMenuTrigger>
+      </span>
 
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>

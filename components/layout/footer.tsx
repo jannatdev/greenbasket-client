@@ -4,36 +4,28 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
-  ArrowRight,
+  
   MapPin,
   MessagesSquare,
   Phone,
   ShoppingBasket,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+
 import { toast } from "@/components/ui/toast";
+
+import { categories } from "@/lib/data/categories";
 
 /** Same loose check the auth forms use before submitting. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Keys of `footer.stores` in `messages/<locale>/nav.json`. */
-const storeLinks = [
-  { key: "delivery", href: "#" },
+/** Keys of `footer.links` in `messages/<locale>/nav.json`. */
+const links = [
+  { key: "home", href: "/" },
+  { key: "shop", href: "/shop" },
+  { key: "wishlist", href: "/wishlist" },
   { key: "privacy", href: "#" },
   { key: "terms", href: "#" },
-  { key: "support", href: "#" },
-  { key: "careers", href: "#" },
-] as const;
-
-/** Keys of `footer.categoryLinks` in `messages/<locale>/nav.json`. */
-const categoryLinks = [
-  { key: "contact", href: "#" },
-  { key: "info", href: "#" },
-  { key: "about", href: "#" },
-  { key: "careers", href: "#" },
-  { key: "stories", href: "#" },
 ] as const;
 
 /** Minimal brand glyphs — lucide-react does not ship social icons. */
@@ -203,19 +195,19 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        {/* Our Stores. */}
-        <nav aria-label={t("footer.storesTitle")}>
+        {/* Our Links. */}
+        <nav aria-label={t("footer.linksTitle")}>
           <h2 className="text-base font-bold text-background">
-            {t("footer.storesTitle")}
+            {t("footer.linksTitle")}
           </h2>
           <ul className="mt-5 space-y-3">
-            {storeLinks.map((link) => (
+            {links.map((link) => (
               <li key={link.key}>
                 <Link
                   href={link.href}
                   className="text-sm text-background/60 transition-colors hover:text-background"
                 >
-                  {t(`footer.stores.${link.key}`)}
+                  {t(`footer.links.${link.key}`)}
                 </Link>
               </li>
             ))}
@@ -228,13 +220,13 @@ export function SiteFooter() {
             {t("footer.categoriesTitle")}
           </h2>
           <ul className="mt-5 space-y-3">
-            {categoryLinks.map((link) => (
-              <li key={link.key}>
+            {categories.map((category) => (
+              <li key={category.slug}>
                 <Link
-                  href={link.href}
+                  href={`/shop?category=${category.slug}`}
                   className="text-sm text-background/60 transition-colors hover:text-background"
                 >
-                  {t(`footer.categoryLinks.${link.key}`)}
+                  {category.name}
                 </Link>
               </li>
             ))}

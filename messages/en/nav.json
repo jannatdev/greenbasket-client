@@ -59,22 +59,15 @@
       "title": "You're subscribed!",
       "description": "Offers and updates will be sent to {email}."
     },
-    "storesTitle": "Our Stores",
-    "stores": {
-      "delivery": "Delivery Information",
+    "linksTitle": "Our Links",
+    "links": {
+      "home": "Home",
+      "shop": "Shop",
+      "wishlist": "Wishlist",
       "privacy": "Privacy Policy",
-      "terms": "Terms & Conditions",
-      "support": "Support Center",
-      "careers": "Careers"
+      "terms": "Terms & Conditions"
     },
     "categoriesTitle": "Shop Categories",
-    "categoryLinks": {
-      "contact": "Contact Us",
-      "info": "Information",
-      "about": "About Us",
-      "careers": "Careers",
-      "stories": "Nest Stories"
-    },
     "helpTitle": "Need Help? / Contact Us",
     "addressLine1": "258 Daniel Street, 2589 Phones Line",
     "addressLine2": "Berlin, Germany",

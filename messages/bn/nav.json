@@ -59,22 +59,15 @@
       "title": "আপনি সাবস্ক্রাইব করেছেন!",
       "description": "{email} ঠিকানায় অফার ও আপডেট পাঠানো হবে।"
     },
-    "storesTitle": "আমাদের স্টোর",
-    "stores": {
-      "delivery": "ডেলিভারি তথ্য",
+    "linksTitle": "আমাদের লিংক",
+    "links": {
+      "home": "হোম",
+      "shop": "শপ",
+      "wishlist": "উইশলিস্ট",
       "privacy": "গোপনীয়তা নীতি",
-      "terms": "শর্তাবলি",
-      "support": "সাপোর্ট সেন্টার",
-      "careers": "ক্যারিয়ার"
+      "terms": "শর্তাবলি"
     },
     "categoriesTitle": "শপ ক্যাটাগরি",
-    "categoryLinks": {
-      "contact": "যোগাযোগ করুন",
-      "info": "তথ্য",
-      "about": "আমাদের সম্পর্কে",
-      "careers": "ক্যারিয়ার",
-      "stories": "Nest Stories"
-    },
     "helpTitle": "সাহায্য দরকার? / যোগাযোগ করুন",
     "addressLine1": "২৫৮ ড্যানিয়েল স্ট্রিট, ২৫৮৯ ফোনস লাইন",
     "addressLine2": "বার্লিন, জার্মানি",

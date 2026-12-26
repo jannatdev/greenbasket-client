@@ -48,7 +48,8 @@ function FacebookIcon(props: React.SVGProps<SVGSVGElement>) {
 function TwitterIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-      <path d="M22 5.9c-.7.3-1.5.5-2.3.6.8-.5 1.4-1.3 1.7-2.2-.8.5-1.6.8-2.5 1a3.9 3.9 0 0 0-6.7 3.5A11 11 0 0 1 4 4.9a3.9 3.9 0 0 0 1.2 5.2c-.6 0-1.2-.2-1.8-.5v.1c0 1.9 1.3 3.5 3.1 3.8-.6.2-1.2.2-1.8.1a3.9 3.9 0 0 0 3.6 2.7A7.8 7.8 0 0 1 2 18.1a11 11 0 0 0 6 1.7c7.2 0 11.1-6 11.1-11.1v-.5c.8-.6 1.4-1.3 1.9-2.1z" />
+      {/* X (formerly Twitter) mark. */}
+      <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
     </svg>
   );
 }
@@ -159,10 +160,10 @@ export function SiteFooter() {
           </Link>
 
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-background/60">
-            {t("footer.tagline")}
+            GreenBasket brings fresh, quality groceries to your doorstep, making everyday shopping simple, convenient, and affordable.
           </p>
 
-          <form
+          {/* <form
             onSubmit={handleSubmit}
             noValidate
             className="mt-5 flex w-full max-w-xs items-center gap-2 rounded-lg bg-background p-1.5 pl-4"
@@ -181,15 +182,15 @@ export function SiteFooter() {
             >
               <ArrowRight aria-hidden="true" className="size-4" />
             </Button>
-          </form>
+          </form> */}
 
           {/* Socials joined by short rules, as in the reference. */}
           <ul className="mt-6 flex items-center gap-3">
             {socials.map(({ label, Icon }, index) => (
               <li key={label} className="flex items-center gap-3">
-                {index > 0 && (
+                {/* {index > 0 && (
                   <span aria-hidden="true" className="h-px w-7 bg-background/20" />
-                )}
+                )} */}
                 <a
                   href="#"
                   aria-label={label}

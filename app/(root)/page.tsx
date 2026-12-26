@@ -2,7 +2,7 @@ import { FeaturedProducts } from "@/components/home/featured-products";
 import { Hero } from "@/components/home/hero";
 import { Newsletter } from "@/components/home/newsletter";
 import { SpecialOffers } from "@/components/home/special-offers";
-import WhyChooseUs from "@/components/Why-Choose";
+import WhyChooseUs from "@/components/home/Why-Choose";
 
 export default function Home() {
   return (

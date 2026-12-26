@@ -38,14 +38,14 @@ const features = [
  */
 export default function WhyChooseUs() {
   return (
-    <section className="w-full py-16 md:py-24">
+    <section className="w-full py-1">
       {/* Section heading. */}
-      <div className="mx-auto mb-10 max-w-7xl px-4 text-center">
+      {/* <div className="mx-auto mb-10 max-w-7xl px-4 text-center">
         <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
           Why Choose{" "}
           <span className="text-primary">GreenBasket?</span>
         </h2>
-      </div>
+      </div> */}
 
       {/* Full-bleed feature band. */}
       <div className="w-full bg-primary py-8 md:py-10">

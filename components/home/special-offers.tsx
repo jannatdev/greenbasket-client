@@ -176,7 +176,7 @@ export function SpecialOffers() {
               OFFER
             </p>
             <p className="mt-3 text-base leading-tight font-bold text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.45)] sm:text-lg">
-              2021 ORGANIC
+              2026 ORGANIC
               <br />
               STORE
             </p>

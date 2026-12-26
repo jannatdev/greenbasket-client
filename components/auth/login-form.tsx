@@ -74,8 +74,8 @@ export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }
         description: "You are now signed in.",
       });
       // Continue shopping: return to the page that triggered the login
-      // (e.g. checkout), otherwise land on the public shop.
-      router.push(readRedirectParam() ?? "/home");
+      // (e.g. checkout), otherwise land on the home page.
+      router.push(readRedirectParam() ?? "/");
     } catch (error) {
       toast.add({
         type: "error",
@@ -111,7 +111,7 @@ export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }
 
       const { data, error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: readRedirectParam() ?? "/shop",
+        callbackURL: readRedirectParam() ?? "/",
       });
 
       if (error) {

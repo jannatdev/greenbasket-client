@@ -236,7 +236,7 @@ export function RegisterForm({ googleEnabled = false }: { googleEnabled?: boolea
       });
       // Keep the original destination (e.g. a product page) across login.
       const redirect = readRedirectParam();
-      router.push(redirect ? loginUrlFor(redirect) : "/home");
+      router.push(redirect ? loginUrlFor(redirect) : "/");
     } catch (error) {
       toast.add({
         type: "error",

@@ -2,6 +2,7 @@
 ###  GreenBasket – Online Grocery Shopping Platform
 
 ## Live Link:
+(https://greenbasket-client-olive.vercel.app)
 
 ## Project Description:
 GreenBasket is a full-stack online grocery shopping platform designed to make everyday grocery shopping easier, faster, and more convenient. Users can explore grocery products, manage their shopping carts, place orders, and complete secure online payments. The platform also provides dedicated dashboards for administrators, store managers, and customers to manage their activities efficiently.

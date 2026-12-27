@@ -115,20 +115,22 @@ export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }
       });
 
       if (error) {
+        const result = describeSocialError(error);
         toast.add({
           type: "error",
           title: "Google sign-in",
-          description: describeSocialError(error),
+          description: "key" in result ? result.key : result.message,
         });
         return;
       }
 
       if (data?.url) window.location.href = data.url;
     } catch (error) {
+      const result = describeSocialError(error);
       toast.add({
         type: "error",
         title: "Google sign-in",
-        description: describeSocialError(error),
+        description: "key" in result ? result.key : result.message,
       });
     } finally {
       setGoogleLoading(false);

@@ -238,6 +238,7 @@ export function RegisterForm({ googleEnabled = false }: { googleEnabled?: boolea
       const redirect = readRedirectParam();
       router.push(redirect ? loginUrlFor(redirect) : "/");
     } catch (error) {
+
       toast.add({
         type: "error",
         title: "Registration failed",
@@ -276,20 +277,22 @@ export function RegisterForm({ googleEnabled = false }: { googleEnabled?: boolea
       });
 
       if (error) {
+         const result = describeSocialError(error);
         toast.add({
           type: "error",
           title: "Google sign-up",
-          description: describeSocialError(error),
+          description: "key" in result ? result.key : result.message,
         });
         return;
       }
 
       if (data?.url) window.location.href = data.url;
     } catch (error) {
+       const result = describeSocialError(error);
       toast.add({
         type: "error",
         title: "Google sign-up",
-        description: describeSocialError(error),
+        description: "key" in result ? result.key : result.message,
       });
     } finally {
       setGoogleLoading(false);

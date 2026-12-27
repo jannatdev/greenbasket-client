@@ -90,6 +90,13 @@ export default function AdminTransactionsPage() {
     cancelled: t("transactions.statuses.cancelled"),
   };
 
+  const statusLabels: Record<AdminTransaction["status"], string> = {
+  paid: statusItems.paid,
+  pending: statusItems.unpaid,
+  failed: statusItems.failed,
+  cancelled: statusItems.cancelled,
+};
+
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
@@ -209,7 +216,7 @@ export default function AdminTransactionsPage() {
             variant="outline"
             className={STATUS_BADGE[transaction.status]}
           >
-            {STATUS_LABELS[transaction.status]}
+           {statusLabels[transaction.status]}
           </Badge>
         ),
       },
@@ -252,7 +259,7 @@ export default function AdminTransactionsPage() {
             />
           </div>
           <Select
-            items={STATUS_ITEMS}
+            items={statusItems}
             value={status}
             onValueChange={(value) => {
               // New filter always restarts from the first page.
@@ -264,7 +271,7 @@ export default function AdminTransactionsPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {Object.entries(STATUS_ITEMS).map(([value, label]) => (
+              {Object.entries(statusItems).map(([value, label]) => (
                 <SelectItem key={value} value={value}>
                   {label}
                 </SelectItem>

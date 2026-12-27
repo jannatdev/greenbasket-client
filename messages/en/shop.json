@@ -113,5 +113,30 @@
     "deliveryCharge": "Delivery charge",
     "totalPayable": "Total payable",
     "checkout": "Proceed to checkout"
+  },
+  "wishlist": {
+    "title": "My Wishlist",
+    "loading": "Loading your saved products…",
+    "savedCount": "{count, plural, =0 {No saved products yet.} one {# product saved.} other {# products saved.}}",
+    "loadErrorTitle": "Your wishlist could not be loaded",
+    "emptyTitle": "Your Wishlist is Empty!",
+    "emptyDescription": "Tap the heart on any product to save your favorite groceries here — your saved picks will always be one click away.",
+    "shopNow": "Shop Now",
+    "signInRequiredTitle": "Sign in required",
+    "signInRequiredDescription": "Sign in to save products to your wishlist.",
+    "saveErrorTitle": "Could not save product",
+    "removeErrorTitle": "Could not remove product",
+    "savedTitle": "Saved to wishlist",
+    "removedTitle": "Removed from wishlist",
+    "savedDescription": "{name} was added to your wishlist.",
+    "removedDescription": "{name} was removed from your wishlist.",
+    "saveToAria": "Save {name} to wishlist",
+    "removeFromAria": "Remove {name} from wishlist",
+    "saveTitle": "Save to wishlist",
+    "removeTitle": "Remove from wishlist",
+    "unavailableTitle": "Unavailable",
+    "unavailableDescription": "{name} is currently out of stock.",
+    "addedToCartDescription": "{name} added to your cart.",
+    "viewProductAria": "View {name}"
   }
 }

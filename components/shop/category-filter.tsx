@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { cn } from "cn";
 
 /** One selectable category pill. */
@@ -20,10 +22,12 @@ interface CategoryFilterProps {
  * category chips. The active pill is filled with the brand primary.
  */
 export function CategoryFilter({ options, active, onChange }: CategoryFilterProps) {
+  const t = useTranslations("shop");
+
   return (
     <div
       role="group"
-      aria-label="Filter products by category"
+      aria-label={t("filter.byCategory")}
       className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
     >
       {options.map((option) => {

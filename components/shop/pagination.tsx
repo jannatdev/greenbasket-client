@@ -2,6 +2,7 @@
 
 import { type FormEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
@@ -40,6 +41,8 @@ function pageNumbers(page: number, pageCount: number): (number | "gap")[] {
  * field that jumps straight to any page (skip-page option).
  */
 export function Pagination({ page, pageCount, onChange }: PaginationProps) {
+  const t = useTranslations("shop");
+
   const goTo = (next: number) => {
     const target = Math.min(Math.max(next, 1), pageCount);
     if (target !== page) onChange(target);
@@ -68,7 +71,7 @@ export function Pagination({ page, pageCount, onChange }: PaginationProps) {
 
   return (
     <nav
-      aria-label="Shop pagination"
+      aria-label={t("pagination.nav")}
       className="flex flex-col items-center gap-4 pt-2 sm:flex-row sm:justify-between"
     >
       {/* Page buttons */}
@@ -77,7 +80,7 @@ export function Pagination({ page, pageCount, onChange }: PaginationProps) {
           type="button"
           onClick={() => goTo(page - 1)}
           disabled={page === 1}
-          aria-label="Previous page"
+          aria-label={t("pagination.previous")}
           className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-40"
         >
           <ChevronLeft aria-hidden="true" className="size-4" />
@@ -98,7 +101,7 @@ export function Pagination({ page, pageCount, onChange }: PaginationProps) {
               type="button"
               onClick={() => goTo(value)}
               aria-current={value === page ? "page" : undefined}
-              aria-label={`Page ${value}`}
+              aria-label={t("pagination.page", { page: value })}
               className={cn(
                 "flex size-9 items-center justify-center rounded-xl border px-2 text-sm font-medium transition-colors",
                 value === page
@@ -115,7 +118,7 @@ export function Pagination({ page, pageCount, onChange }: PaginationProps) {
           type="button"
           onClick={() => goTo(page + 1)}
           disabled={page === pageCount}
-          aria-label="Next page"
+          aria-label={t("pagination.next")}
           className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-40"
         >
           <ChevronRight aria-hidden="true" className="size-4" />
@@ -125,14 +128,14 @@ export function Pagination({ page, pageCount, onChange }: PaginationProps) {
       {/* Skip-to-page field */}
       <div className="flex flex-wrap items-center justify-center gap-3">
         <span className="text-sm text-muted-foreground">
-          Page {page} of {pageCount}
+          {t("pagination.pageOf", { page, pageCount })}
         </span>
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
           <label
             htmlFor="shop-skip-page"
             className="text-sm text-muted-foreground"
           >
-            Go to page
+            {t("pagination.goToPage")}
           </label>
           <input
             id="shop-skip-page"
@@ -152,7 +155,7 @@ export function Pagination({ page, pageCount, onChange }: PaginationProps) {
               "h-9 rounded-xl px-3 font-semibold",
             )}
           >
-            Go
+            {t("pagination.go")}
           </button>
         </form>
       </div>

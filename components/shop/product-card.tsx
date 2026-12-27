@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Package, Star, Store } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -7,13 +10,12 @@ import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { cn } from "cn";
 import {
   BRAND_AMBER,
-  categoryLabel,
   discountPercent,
   effectivePrice,
   formatPrice,
   isOutOfStock,
-  unitLabel,
 } from "@/lib/product-format";
+import { useCategoryLabel, useUnitLabel } from "@/lib/i18n/product-labels";
 import type { Product } from "@/lib/types";
 import Image from "next/image";
 
@@ -27,6 +29,9 @@ interface ProductCardProps {
  * status row → image → category/unit → name → rating → price → View Details.
  */
 export function ProductCard({ product }: ProductCardProps) {
+  const t = useTranslations("shop");
+  const categoryLabel = useCategoryLabel();
+  const unitLabel = useUnitLabel();
   const discount = discountPercent(product);
   const outOfStock = isOutOfStock(product);
   const price = effectivePrice(product);
@@ -43,7 +48,7 @@ export function ProductCard({ product }: ProductCardProps) {
               className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold text-foreground"
               style={{ backgroundColor: BRAND_AMBER }}
             >
-              -{discount}% OFF
+              {t("common.discountBadge", { discount })}
             </span>
           ) : null}
         </div>
@@ -57,7 +62,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 : "bg-accent text-accent-foreground",
             )}
           >
-            {outOfStock ? "Out of Stock" : "In Stock"}
+            {outOfStock ? t("common.outOfStock") : t("common.inStock")}
           </Badge>
           <WishlistButton product={product} />
         </div>
@@ -110,7 +115,7 @@ export function ProductCard({ product }: ProductCardProps) {
       {/* Rating — five stars in the deep yellow of the site's buttons. */}
       <div
         className="mt-2 flex items-center gap-0.5"
-        aria-label="Rated 5 out of 5 stars"
+        aria-label={t("common.ratingAriaLabel")}
       >
         {Array.from({ length: 5 }).map((_, index) => (
           <Star
@@ -139,7 +144,7 @@ export function ProductCard({ product }: ProductCardProps) {
         href={`/shop/${product._id}`}
         className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
       >
-        View Details
+        {t("card.viewDetails")}
       </Link>
     </article>
   );

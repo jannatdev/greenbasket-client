@@ -65,8 +65,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </WishlistProvider>
             </CartProvider>
           </AuthProvider>
+          {/* Inside LanguageProvider so toast UI (close button label, etc.)
+              can use `useTranslations` like every other component. */}
+          <Toaster />
         </LanguageProvider>
-        <Toaster />
       </body>
     </html>
   );

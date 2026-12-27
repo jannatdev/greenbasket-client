@@ -113,5 +113,30 @@
     "deliveryCharge": "ডেলিভারি চার্জ",
     "totalPayable": "মোট পরিশোধযোগ্য",
     "checkout": "চেকআউট এগিয়ে যান"
+  },
+  "wishlist": {
+    "title": "আমার উইশলিস্ট",
+    "loading": "আপনার সংরক্ষিত পণ্য লোড হচ্ছে…",
+    "savedCount": "{count, plural, =0 {এখনো কোনো পণ্য সংরক্ষিত করা হয়নি।} one {#টি পণ্য সংরক্ষিত করা হয়েছে।} other {#টি পণ্য সংরক্ষিত করা হয়েছে।}}",
+    "loadErrorTitle": "আপনার উইশলিস্ট লোড করা যায়নি",
+    "emptyTitle": "আপনার উইশলিস্ট খালি!",
+    "emptyDescription": "যেকোনো পণ্যের হৃদয় চিহ্নে ট্যাপ করে আপনার পছন্দের খাদ্যসামগ্রী এখানে সংরক্ষণ করুন — আপনার সংরক্ষিত পণ্য সবসময় এক ক্লিকের দূরে থাকবে।",
+    "shopNow": "এখনই কেনাকাটা করুন",
+    "signInRequiredTitle": "সাইন ইন প্রয়োজন",
+    "signInRequiredDescription": "পণ্য আপনার উইশলিস্টে সংরক্ষণ করতে সাইন ইন করুন।",
+    "saveErrorTitle": "পণ্য সংরক্ষণ করা যায়নি",
+    "removeErrorTitle": "পণ্য সরানো যায়নি",
+    "savedTitle": "উইশলিস্টে সংরক্ষিত হয়েছে",
+    "removedTitle": "উইশলিস্ট থেকে সরানো হয়েছে",
+    "savedDescription": "{name} আপনার উইশলিস্টে যোগ করা হয়েছে।",
+    "removedDescription": "{name} আপনার উইশলিস্ট থেকে সরানো হয়েছে।",
+    "saveToAria": "{name} উইশলিস্টে সংরক্ষণ করুন",
+    "removeFromAria": "{name} উইশলিস্ট থেকে সরান",
+    "saveTitle": "উইশলিস্টে সংরক্ষণ করুন",
+    "removeTitle": "উইশলিস্ট থেকে সরান",
+    "unavailableTitle": "পাওয়া যাচ্ছে না",
+    "unavailableDescription": "{name} বর্তমানে স্টকে নেই।",
+    "addedToCartDescription": "{name} আপনার কার্টে যোগ করা হয়েছে।",
+    "viewProductAria": "{name} দেখুন"
   }
 }

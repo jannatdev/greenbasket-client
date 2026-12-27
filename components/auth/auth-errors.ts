@@ -1,11 +1,15 @@
 /**
  * Helpers that translate Better Auth / fetch errors into user-facing
- * messages for the Login and Register forms.
+ * results for the Login and Register forms.
  *
  * Better Auth clients return a BetterFetchError whose `.error` (or
  * `.data`) property holds the API error body: `{ code, message, status }`.
  * Older/normalized shapes expose `code`/`message` directly, so both are
  * checked.
+ *
+ * The result carries either a message key from the `auth` namespace —
+ * resolved with `t` at the call site — or the raw `message` returned by
+ * the API, which is passed through to the UI unchanged.
  */
 
 interface ErrorParts {
@@ -13,6 +17,22 @@ interface ErrorParts {
   message: string;
   status?: number;
 }
+
+/** Keys in `messages/<locale>/auth.json` used for owned fallback copy. */
+export type AuthErrorKey =
+  | "errors.accountExists"
+  | "errors.passwordRequirements"
+  | "errors.signUpFailed"
+  | "errors.incorrectCredentials"
+  | "errors.signInFailed"
+  | "errors.googleNotConfigured"
+  | "errors.googleDenied"
+  | "errors.googleFailed"
+  | "validation.emailInvalid";
+
+export type AuthErrorResult =
+  | { key: AuthErrorKey }
+  | { message: string };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value !== null
@@ -40,8 +60,13 @@ function unpack(error: unknown): ErrorParts {
   return { code, message, status };
 }
 
+/** Prefer the server-provided message; otherwise fall back to our key. */
+function orKey(message: string, key: AuthErrorKey): AuthErrorResult {
+  return message ? { message } : { key };
+}
+
 /** Registration (sign-up) failures. */
-export function describeSignUpError(error: unknown): string {
+export function describeSignUpError(error: unknown): AuthErrorResult {
   const { code, message } = unpack(error);
   const haystack = `${code} ${message}`.toLowerCase();
 
@@ -49,24 +74,19 @@ export function describeSignUpError(error: unknown): string {
     haystack.includes("already_exists") ||
     haystack.includes("already exists")
   ) {
-    return "An account with this email already exists. Try logging in instead.";
+    return { key: "errors.accountExists" };
   }
   if (haystack.includes("password")) {
-    return (
-      message ||
-      "Password must be at least 6 characters with both uppercase and lowercase letters."
-    );
+    return orKey(message, "errors.passwordRequirements");
   }
   if (haystack.includes("email")) {
-    return message || "Please enter a valid email address.";
+    return orKey(message, "validation.emailInvalid");
   }
-  return (
-    message || "Something went wrong while creating your account. Please try again."
-  );
+  return orKey(message, "errors.signUpFailed");
 }
 
 /** Email/password sign-in failures. */
-export function describeSignInError(error: unknown): string {
+export function describeSignInError(error: unknown): AuthErrorResult {
   const { code, message, status } = unpack(error);
   const haystack = `${code} ${message}`.toLowerCase();
 
@@ -75,16 +95,16 @@ export function describeSignInError(error: unknown): string {
     haystack.includes("invalid_email_or_password") ||
     haystack.includes("invalid email or password")
   ) {
-    return "Incorrect email or password.";
+    return { key: "errors.incorrectCredentials" };
   }
   if (haystack.includes("email")) {
-    return message || "Please enter a valid email address.";
+    return orKey(message, "validation.emailInvalid");
   }
-  return message || "Sign in failed. Please try again.";
+  return orKey(message, "errors.signInFailed");
 }
 
 /** Google OAuth failures (including missing backend configuration). */
-export function describeSocialError(error: unknown): string {
+export function describeSocialError(error: unknown): AuthErrorResult {
   const { code, message } = unpack(error);
   const haystack = `${code} ${message}`.toLowerCase();
 
@@ -92,10 +112,10 @@ export function describeSocialError(error: unknown): string {
     haystack.includes("client_id_and_secret") ||
     haystack.includes("client id")
   ) {
-    return "Google sign-in is not configured yet. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the environment, then restart the server.";
+    return { key: "errors.googleNotConfigured" };
   }
   if (haystack.includes("access_denied") || haystack.includes("denied")) {
-    return "Google sign-in was cancelled or denied.";
+    return { key: "errors.googleDenied" };
   }
-  return message || "Google sign-in failed. Please try again.";
+  return orKey(message, "errors.googleFailed");
 }

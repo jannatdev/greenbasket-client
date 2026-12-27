@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, Heart, RotateCcw } from "lucide-react";
 
 import { useAuth } from "@/contexts/auth-context";
@@ -37,6 +38,7 @@ export default function WishlistPage() {
   const router = useRouter();
   const { user, isPending } = useAuth();
   const { items, count, loading, error, hydrated, refresh } = useWishlist();
+  const t = useTranslations("shop");
 
   // Guests keep their destination (`/login?redirect=/wishlist`), and
   // non-customer roles never see the customer-only wishlist.
@@ -58,7 +60,7 @@ export default function WishlistPage() {
       <section className="mx-auto w-full max-w-[1200px] px-4 py-8">
         <header className="mb-6">
           <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-            My Wishlist
+            {t("wishlist.title")}
           </h1>
         </header>
         <WishlistSkeletonGrid />
@@ -80,18 +82,16 @@ export default function WishlistPage() {
                 className="size-5 fill-destructive"
               />
             </span>
-            My Wishlist
+            {t("wishlist.title")}
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
             {initialLoad
-              ? "Loading your saved products…"
-              : count === 0
-                ? "No saved products yet."
-                : `${count} product${count === 1 ? "" : "s"} saved.`}
+              ? t("wishlist.loading")
+              : t("wishlist.savedCount", { count })}
           </p>
         </div>
         <Link href="/shop" className={buttonVariants({ variant: "outline" })}>
-          Continue shopping
+          {t("common.continueShopping")}
         </Link>
       </header>
 
@@ -106,13 +106,13 @@ export default function WishlistPage() {
           />
           <div>
             <p className="font-semibold text-foreground">
-              Your wishlist could not be loaded
+              {t("wishlist.loadErrorTitle")}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">{error}</p>
           </div>
           <Button onClick={() => void refresh()} className="mt-2 gap-2">
             <RotateCcw aria-hidden="true" className="size-4" />
-            Try again
+            {t("common.tryAgain")}
           </Button>
         </div>
       ) : count === 0 ? (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Loader2, RotateCcw } from "lucide-react";
 
 import { createCheckoutSession } from "@/lib/api/payment";
@@ -23,6 +24,7 @@ export function RetryPaymentButton({
   className,
 }: RetryPaymentButtonProps) {
   const [loading, setLoading] = useState(false);
+  const t = useTranslations("payment");
 
   const handleRetry = async () => {
     // One request at a time - no duplicate payment sessions.
@@ -35,11 +37,11 @@ export function RetryPaymentButton({
     } catch (error) {
       toast.add({
         type: "error",
-        title: "Could not restart payment",
+        title: t("toast.retryTitle"),
         description:
           error instanceof Error && error.message
             ? error.message
-            : "Please try again in a moment.",
+            : t("toast.retryDescription"),
       });
       setLoading(false);
     }
@@ -52,7 +54,7 @@ export function RetryPaymentButton({
       ) : (
         <RotateCcw aria-hidden="true" className="size-4" />
       )}
-      {loading ? "Opening Stripe…" : "Retry payment"}
+      {loading ? t("openingStripe") : t("retryPayment")}
     </Button>
   );
 }

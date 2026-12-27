@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, CalendarDays, Loader2, Pencil, ShieldCheck } from "lucide-react";
+import { useMessages, useTranslations } from "next-intl";
 
 import { useAuth } from "@/contexts/auth-context";
 import { ROLE_LABELS } from "@/lib/dashboard-nav";
@@ -62,8 +63,21 @@ interface ProfileFormValues {
 
 type FieldErrors = Partial<Record<keyof ProfileFormValues, string>>;
 
+/** Message keys of `profile.validation.*` returned by `validate`. */
+type ValidationKey =
+  | "nameRequired"
+  | "nameTooShort"
+  | "nameTooLong"
+  | "emailInvalid"
+  | "phoneInvalid"
+  | "imageInvalidUrl"
+  | "imageTooLong";
+
 /** Client-side validation mirroring the rules of PATCH /api/v1/users/me. */
-const validate = (values: ProfileFormValues): FieldErrors => {
+const validate = (
+  values: ProfileFormValues,
+  t: (key: `validation.${ValidationKey}`) => string,
+): FieldErrors => {
   const errors: FieldErrors = {};
   const name = values.name.trim();
   const email = values.email.trim().toLowerCase();
@@ -71,25 +85,25 @@ const validate = (values: ProfileFormValues): FieldErrors => {
   const image = values.image.trim();
 
   if (!name) {
-    errors.name = "Name is required.";
+    errors.name = t("validation.nameRequired");
   } else if (name.length < 2) {
-    errors.name = "Name must be at least 2 characters.";
+    errors.name = t("validation.nameTooShort");
   } else if (name.length > 120) {
-    errors.name = "Name must be 120 characters or fewer.";
+    errors.name = t("validation.nameTooLong");
   }
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.email = "Enter a valid email address.";
+    errors.email = t("validation.emailInvalid");
   }
 
   if (phone && !/^[+\d][\d\s()-]{6,24}$/.test(phone)) {
-    errors.phone = "Enter a valid contact number.";
+    errors.phone = t("validation.phoneInvalid");
   }
 
   if (image && !/^https?:\/\/\S+$/i.test(image)) {
-    errors.image = "Profile image must be a valid http or https URL.";
+    errors.image = t("validation.imageInvalidUrl");
   } else if (image.length > 500) {
-    errors.image = "Profile image URL must be 500 characters or fewer.";
+    errors.image = t("validation.imageTooLong");
   }
 
   return errors;
@@ -113,6 +127,11 @@ function DetailRow({ label, value }: { label: string; value: ReactNode }) {
  */
 export function AdminProfileView() {
   const { refreshSession } = useAuth();
+  const t = useTranslations("profile");
+  // Role display names live in the shared `dashboard` namespace (roles.*).
+  const messages = useMessages();
+  const roleLabel = (role: string) =>
+    (messages.dashboard.roles as Record<string, string>)[role] ?? role;
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -147,7 +166,7 @@ export function AdminProfileView() {
         setError(
           caught instanceof Error
             ? caught.message
-            : "Your profile could not be loaded.",
+            : t("admin.loadErrorFallback"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -185,7 +204,7 @@ export function AdminProfileView() {
 
   const submit = async () => {
     if (saving) return;
-    const errors = validate(values);
+    const errors = validate(values, t);
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
@@ -204,18 +223,18 @@ export function AdminProfileView() {
       await refreshSession();
       toast.add({
         type: "success",
-        title: "Profile updated",
-        description: "Your account information has been saved.",
+        title: t("toast.updatedTitle"),
+        description: t("toast.updatedDescription"),
       });
     } catch (caught) {
       const message =
         caught instanceof Error
           ? caught.message
-          : "Your profile could not be updated.";
+          : t("admin.updateErrorFallback");
       setDialogError(message);
       toast.add({
         type: "error",
-        title: "Could not update profile",
+        title: t("toast.updateFailedTitle"),
         description: message,
       });
     } finally {
@@ -265,9 +284,9 @@ export function AdminProfileView() {
       <div className="flex flex-col items-center gap-3 rounded-xl border bg-muted/20 py-12 text-center">
         <AlertTriangle aria-hidden="true" className="size-8 text-destructive" />
         <div className="grid gap-1">
-          <p className="font-medium">Could not load your profile</p>
+          <p className="font-medium">{t("admin.loadErrorTitle")}</p>
           <p className="max-w-md text-sm text-muted-foreground">
-            {error ?? "Your profile could not be loaded."}
+            {error ?? t("admin.loadErrorFallback")}
           </p>
         </div>
         <button
@@ -275,7 +294,7 @@ export function AdminProfileView() {
           onClick={retry}
           className={buttonVariants({ variant: "outline" })}
         >
-          Try again
+          {t("admin.tryAgain")}
         </button>
       </div>
     );
@@ -285,9 +304,9 @@ export function AdminProfileView() {
     <div className="grid gap-6 lg:grid-cols-3">
       <Card className="lg:col-span-2">
         <CardHeader>
-          <CardTitle>Profile details</CardTitle>
+          <CardTitle>{t("admin.detailsTitle")}</CardTitle>
           <CardDescription>
-            Your administrator account as it appears across GreenBasket.
+            {t("admin.detailsDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
@@ -305,7 +324,7 @@ export function AdminProfileView() {
               </p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 <Badge variant="secondary">
-                  {ROLE_LABELS[profile.role as keyof typeof ROLE_LABELS] ?? profile.role}
+                  {roleLabel(profile.role)}
                 </Badge>
                 <Badge
                   variant="outline"
@@ -315,23 +334,28 @@ export function AdminProfileView() {
                       : "border-destructive/30 bg-destructive/10 text-destructive"
                   }
                 >
-                  {profile.isActive ? "Active" : "Inactive"}
+                  {profile.isActive ? t("admin.active") : t("admin.inactive")}
                 </Badge>
               </div>
             </div>
             <Button type="button" onClick={openEditDialog} className="gap-1.5">
               <Pencil aria-hidden="true" className="size-4" />
-              Edit Profile
+              {t("admin.editProfile")}
             </Button>
           </div>
 
           <div className="divide-y">
-            <DetailRow label="Full name" value={profile.name} />
-            <DetailRow label="Email address" value={profile.email} />
-            <DetailRow label="Phone number" value={profile.phone ?? "—"} />
+            <DetailRow label={t("account.fullName")} value={profile.name} />
+            <DetailRow label={t("account.email")} value={profile.email} />
             <DetailRow
-              label="Profile image"
-              value={profile.image ? "Set" : "Not set"}
+              label={t("account.phone")}
+              value={profile.phone ?? "—"}
+            />
+            <DetailRow
+              label={t("admin.profileImage")}
+              value={
+                profile.image ? t("admin.imageSet") : t("admin.imageNotSet")
+              }
             />
           </div>
         </CardContent>
@@ -341,26 +365,20 @@ export function AdminProfileView() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShieldCheck aria-hidden="true" className="size-4.5 text-primary" />
-            Account information
+            {t("admin.infoTitle")}
           </CardTitle>
-          <CardDescription>
-            Platform-managed details of your administrator account.
-          </CardDescription>
+          <CardDescription>{t("admin.infoDescription")}</CardDescription>
         </CardHeader>
         <CardContent className="divide-y">
+          <DetailRow label={t("account.role")} value={roleLabel(profile.role)} />
           <DetailRow
-            label="Role"
+            label={t("admin.accountStatus")}
             value={
-              ROLE_LABELS[profile.role as keyof typeof ROLE_LABELS] ??
-              profile.role
+              profile.isActive ? t("admin.active") : t("admin.inactive")
             }
           />
           <DetailRow
-            label="Account status"
-            value={profile.isActive ? "Active" : "Inactive"}
-          />
-          <DetailRow
-            label="Registered"
+            label={t("admin.registered")}
             value={
               <span className="inline-flex items-center gap-1.5">
                 <CalendarDays aria-hidden="true" className="size-3.5" />
@@ -369,7 +387,7 @@ export function AdminProfileView() {
             }
           />
           <DetailRow
-            label="Last updated"
+            label={t("admin.lastUpdated")}
             value={formatDate(profile.updatedAt)}
           />
         </CardContent>
@@ -379,20 +397,20 @@ export function AdminProfileView() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Edit profile</DialogTitle>
+            <DialogTitle>{t("adminDialog.title")}</DialogTitle>
             <DialogDescription>
-              Update your name, contact details and profile image.
+              {t("adminDialog.description")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="edit-name">Full name</Label>
+              <Label htmlFor="edit-name">{t("account.fullName")}</Label>
               <Input
                 id="edit-name"
                 value={values.name}
                 onChange={(event) => setField("name", event.target.value)}
-                placeholder="Your full name"
+                placeholder={t("account.fullNamePlaceholder")}
                 autoComplete="name"
                 aria-invalid={fieldErrors.name ? true : undefined}
               />
@@ -402,13 +420,13 @@ export function AdminProfileView() {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="edit-email">Email address</Label>
+              <Label htmlFor="edit-email">{t("account.email")}</Label>
               <Input
                 id="edit-email"
                 type="email"
                 value={values.email}
                 onChange={(event) => setField("email", event.target.value)}
-                placeholder="you@example.com"
+                placeholder={t("account.emailPlaceholder")}
                 autoComplete="email"
                 aria-invalid={fieldErrors.email ? true : undefined}
               />
@@ -418,13 +436,13 @@ export function AdminProfileView() {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="edit-phone">Phone number</Label>
+              <Label htmlFor="edit-phone">{t("account.phone")}</Label>
               <Input
                 id="edit-phone"
                 type="tel"
                 value={values.phone}
                 onChange={(event) => setField("phone", event.target.value)}
-                placeholder="+880 1XXX-XXXXXX"
+                placeholder={t("account.phonePlaceholder")}
                 autoComplete="tel"
                 aria-invalid={fieldErrors.phone ? true : undefined}
               />
@@ -434,7 +452,7 @@ export function AdminProfileView() {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="edit-image">Profile image URL</Label>
+              <Label htmlFor="edit-image">{t("admin.profileImageUrl")}</Label>
               <div className="flex items-center gap-3">
                 <Avatar className="size-10 shrink-0">
                   {values.image && /^https?:\/\//i.test(values.image.trim()) ? (
@@ -456,7 +474,7 @@ export function AdminProfileView() {
                 <p className="text-xs text-destructive">{fieldErrors.image}</p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Leave empty to keep using your initials avatar.
+                  {t("admin.imageHint")}
                 </p>
               )}
             </div>
@@ -475,7 +493,7 @@ export function AdminProfileView() {
               onClick={() => setOpen(false)}
               disabled={saving}
             >
-              Cancel
+              {t("account.cancel")}
             </Button>
             <Button
               type="button"
@@ -486,7 +504,7 @@ export function AdminProfileView() {
               {saving ? (
                 <Loader2 aria-hidden="true" className="size-4 animate-spin" />
               ) : null}
-              {saving ? "Saving…" : "Save changes"}
+              {saving ? t("admin.saving") : t("account.saveChanges")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,1 +1,19 @@
-{}
+{
+  "title": "Something went wrong",
+  "description": "We hit an unexpected problem loading this page. Nothing was lost — try again, or head back home.",
+  "fallbackMessage": "An unexpected error occurred while loading this page.",
+  "tryAgain": "Try again",
+  "goHome": "Go home",
+  "goToDashboard": "Go to dashboard",
+  "global": {
+    "documentTitle": "Something went wrong — GreenBasket",
+    "description": "GreenBasket hit an unexpected error and could not recover this page. Try again, or go back home to start fresh.",
+    "fallback": "An unexpected error occurred."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist, has been moved, or the link is outdated. Fresh groceries are just a click away.",
+    "browseShop": "Browse shop"
+  },
+  "loading": "Loading fresh groceries…"
+}

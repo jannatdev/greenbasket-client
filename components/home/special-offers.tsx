@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, ArrowRight, Package, Tag } from "lucide-react";
 
 import { fetchProducts } from "@/lib/api/products";
@@ -80,6 +81,7 @@ function SpecialOffersSkeleton() {
  */
 export function SpecialOffers() {
   const reduceMotion = useReducedMotion() ?? false;
+  const t = useTranslations("home");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +103,7 @@ export function SpecialOffers() {
         setError(
           caught instanceof Error && caught.message
             ? caught.message
-            : "Special offers could not be loaded.",
+            : t("specialOffers.loadFallback"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -122,7 +124,7 @@ export function SpecialOffers() {
 
   return (
     <motion.section
-      aria-label="Special offers"
+      aria-label={t("specialOffers.sectionLabel")}
       initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
@@ -132,7 +134,10 @@ export function SpecialOffers() {
       {/* Heading + View All link. */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex min-w-0 items-center gap-2 text-xl font-bold text-foreground sm:text-3xl">
-          Special <span className="text-primary">Offers</span>
+          {t("specialOffers.headingLead")}{" "}
+          <span className="text-primary">
+            {t("specialOffers.headingAccent")}
+          </span>
           <Tag
             aria-hidden="true"
             className="size-4 shrink-0 fill-orange-500 text-orange-500 sm:size-5"
@@ -142,15 +147,15 @@ export function SpecialOffers() {
           href="/shop"
           className={buttonVariants({ variant: "outline" })}
         >
-          View All
+          {t("common.viewAll")}
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
 
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
         {maxDiscount > 0
-          ? `Save up to ${maxDiscount}% on fresh picks while the offers last.`
-          : "Limited-time deals on fresh picks — grab them before they're gone."}
+          ? t("specialOffers.subtitleWithDiscount", { discount: maxDiscount })
+          : t("specialOffers.subtitleFallback")}
       </p>
 
       <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
@@ -159,7 +164,7 @@ export function SpecialOffers() {
         <div className="relative min-h-80 overflow-hidden rounded-2xl border border-border bg-muted aspect-[4/5] md:aspect-auto">
           <Image
             src={bannerImage}
-            alt="Special offer on fresh organic groceries"
+            alt={t("specialOffers.bannerAlt")}
             fill
             sizes="(min-width: 1024px) 272px, (min-width: 768px) 240px, 100vw"
             className="object-cover object-bottom"
@@ -168,17 +173,17 @@ export function SpecialOffers() {
           {/* Headline written directly on the artwork — no card. */}
           <div className="absolute inset-x-0 top-0 px-5 pt-5 pb-16">
             <p className="text-xs font-bold text-destructive [text-shadow:0_1px_2px_rgba(255,255,255,0.5)] sm:text-sm">
-              Need New Food?
+              {t("specialOffers.bannerKicker")}
             </p>
             <p className="mt-4 text-3xl leading-none font-extrabold tracking-tight text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] sm:text-4xl">
-              SPECIAL
+              {t("specialOffers.bannerLine1")}
               <br />
-              OFFER
+              {t("specialOffers.bannerLine2")}
             </p>
             <p className="mt-4 text-base leading-tight font-bold text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.45)] sm:text-lg">
-              2026 ORGANIC
+              {t("specialOffers.bannerStoreLine1")}
               <br />
-              STORE
+              {t("specialOffers.bannerStoreLine2")}
             </p>
 
             {/* Shop Now sits right below the content, as in the reference. */}
@@ -189,7 +194,7 @@ export function SpecialOffers() {
                 "mt-10 h-10 w-full gap-2 px-5 text-sm font-semibold shadow-lg",
               )}
             >
-              Shop Now
+              {t("common.shopNow")}
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
@@ -208,7 +213,7 @@ export function SpecialOffers() {
               <div>
                 <p className="font-semibold text-foreground">{error}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Please check your connection and try again.
+                  {t("common.retryHint")}
                 </p>
               </div>
               <Button
@@ -216,7 +221,7 @@ export function SpecialOffers() {
                 onClick={() => setReloadKey((key) => key + 1)}
                 className="mt-1 gap-2 rounded-full"
               >
-                Retry
+                {t("common.retry")}
               </Button>
             </div>
           ) : products.length === 0 ? (
@@ -226,11 +231,10 @@ export function SpecialOffers() {
                   <Package aria-hidden="true" />
                 </EmptyMedia>
                 <EmptyTitle className="text-base">
-                  No special offers right now
+                  {t("specialOffers.emptyTitle")}
                 </EmptyTitle>
                 <EmptyDescription>
-                  Fresh deals are on the way — check back soon for discounted
-                  picks.
+                  {t("specialOffers.emptyDescription")}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>

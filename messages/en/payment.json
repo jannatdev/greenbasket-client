@@ -1,1 +1,64 @@
-{}
+{
+  "backToCheckout": "Back to checkout",
+  "myOrders": "My orders",
+  "myCart": "My cart",
+  "retry": "Try again",
+  "checkAgain": "Check again",
+  "viewOrder": "View order",
+  "viewOrderDetails": "View order details",
+  "continueShopping": "Continue shopping",
+  "paid": "Paid",
+  "retryPayment": "Retry payment",
+  "openingStripe": "Opening Stripe…",
+  "missingReference": {
+    "title": "Payment reference missing",
+    "description": "We received the success redirect without a Stripe session id, so the payment cannot be verified. If you completed a payment, it will be confirmed automatically - check your order history shortly."
+  },
+  "fail": {
+    "title": "Payment failed",
+    "description": "Your payment could not be processed. Nothing was charged, your order is still unpaid and your cart is exactly as you left it."
+  },
+  "cancel": {
+    "title": "Payment cancelled",
+    "description": "You cancelled the payment before completing it. Your order remains unpaid and your cart has been kept - you can retry whenever you are ready."
+  },
+  "verifying": {
+    "title": "Confirming your payment",
+    "description": "Please wait while we verify this payment with Stripe. This only takes a moment."
+  },
+  "signInRequired": {
+    "title": "Sign in required",
+    "message": "Please sign in to verify this payment.",
+    "button": "Sign in to verify"
+  },
+  "verifyFailed": {
+    "title": "We could not verify the payment",
+    "fallback": "Payment verification failed."
+  },
+  "success": {
+    "title": "Payment successful!",
+    "description": "Your payment was confirmed by Stripe. A confirmation will be sent to your email."
+  },
+  "detail": {
+    "orderId": "Order ID",
+    "transactionId": "Transaction ID",
+    "amount": "Amount",
+    "paymentStatus": "Payment status"
+  },
+  "result": {
+    "notCompleted": {
+      "title": "Payment was not completed"
+    },
+    "unpaidDescription": "{message} Your order {orderId} is still unpaid and your cart was kept exactly as it was.",
+    "processing": {
+      "title": "Payment is processing",
+      "description": "{message} Your order {orderId} stays unpaid until Stripe confirms it - your cart is untouched."
+    }
+  },
+  "toast": {
+    "paidTitle": "Payment confirmed",
+    "paidDescription": "Order {orderId} has been paid successfully.",
+    "retryTitle": "Could not restart payment",
+    "retryDescription": "Please try again in a moment."
+  }
+}

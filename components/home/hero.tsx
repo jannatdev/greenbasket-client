@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { HeroSlider } from "@/components/home/hero-slider";
 
 /**
@@ -5,8 +9,10 @@ import { HeroSlider } from "@/components/home/hero-slider";
  * (The grocery category sidebar that used to sit on the left is gone.)
  */
 export function Hero() {
+  const t = useTranslations("home");
+
   return (
-    <section aria-label="Featured grocery offers" className="w-full">
+    <section aria-label={t("hero.sectionLabel")} className="w-full">
       <HeroSlider />
     </section>
   );

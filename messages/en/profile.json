@@ -1,1 +1,75 @@
-{}
+{
+  "page": {
+    "title": "My Profile",
+    "description": "View and manage your GreenBasket account details."
+  },
+  "placeholder": {
+    "backToHome": "Back to Home"
+  },
+  "account": {
+    "detailsTitle": "Account details",
+    "detailsDescription": "Update your personal information and contact details.",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Your full name",
+    "email": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "phone": "Phone number",
+    "phonePlaceholder": "+880 1XXX-XXXXXX",
+    "role": "Role",
+    "roleHint": "Managed by the platform.",
+    "deliveryAddress": "Delivery address",
+    "addressPlaceholder": "House, road, area, city",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel"
+  },
+  "security": {
+    "title": "Security",
+    "description": "Keep your account password safe.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "newPasswordHint": "Min. 6 characters with upper and lower case letters.",
+    "confirmPassword": "Confirm new password",
+    "updatePassword": "Update password",
+    "signOutNote": "Password changes sign you out of every other device."
+  },
+  "admin": {
+    "loadErrorTitle": "Could not load your profile",
+    "loadErrorFallback": "Your profile could not be loaded.",
+    "updateErrorFallback": "Your profile could not be updated.",
+    "tryAgain": "Try again",
+    "detailsTitle": "Profile details",
+    "detailsDescription": "Your administrator account as it appears across GreenBasket.",
+    "editProfile": "Edit Profile",
+    "active": "Active",
+    "inactive": "Inactive",
+    "profileImage": "Profile image",
+    "imageSet": "Set",
+    "imageNotSet": "Not set",
+    "infoTitle": "Account information",
+    "infoDescription": "Platform-managed details of your administrator account.",
+    "accountStatus": "Account status",
+    "registered": "Registered",
+    "lastUpdated": "Last updated",
+    "profileImageUrl": "Profile image URL",
+    "imageHint": "Leave empty to keep using your initials avatar.",
+    "saving": "Saving…"
+  },
+  "adminDialog": {
+    "title": "Edit profile",
+    "description": "Update your name, contact details and profile image."
+  },
+  "validation": {
+    "nameRequired": "Name is required.",
+    "nameTooShort": "Name must be at least 2 characters.",
+    "nameTooLong": "Name must be 120 characters or fewer.",
+    "emailInvalid": "Enter a valid email address.",
+    "phoneInvalid": "Enter a valid contact number.",
+    "imageInvalidUrl": "Profile image must be a valid http or https URL.",
+    "imageTooLong": "Profile image URL must be 500 characters or fewer."
+  },
+  "toast": {
+    "updatedTitle": "Profile updated",
+    "updatedDescription": "Your account information has been saved.",
+    "updateFailedTitle": "Could not update profile"
+  }
+}

@@ -2,15 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import { Package, Star } from "lucide-react";
 
+import { useUnitLabel } from "@/lib/i18n/product-labels";
 import {
   BRAND_AMBER,
   discountPercent,
   effectivePrice,
   formatPrice,
-  unitLabel,
 } from "@/lib/product-format";
 import type { Product } from "@/lib/types";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
@@ -36,6 +37,8 @@ interface SpecialOfferCardProps {
  */
 export function SpecialOfferCard({ product }: SpecialOfferCardProps) {
   const reduceMotion = useReducedMotion() ?? false;
+  const t = useTranslations("home");
+  const unitLabel = useUnitLabel();
   const discount = discountPercent(product);
   const price = effectivePrice(product);
   const isNew = isNewArrival(product);
@@ -54,7 +57,7 @@ export function SpecialOfferCard({ product }: SpecialOfferCardProps) {
             className="rounded-full px-2.5 py-1 text-[11px] font-bold text-foreground"
             style={{ backgroundColor: BRAND_AMBER }}
           >
-            New
+            {t("productCard.newBadge")}
           </span>
         ) : (
           <span aria-hidden="true" />
@@ -72,7 +75,7 @@ export function SpecialOfferCard({ product }: SpecialOfferCardProps) {
       <div className="relative mt-3">
         <Link
           href={`/shop/${product._id}`}
-          aria-label={`View ${product.name}`}
+          aria-label={t("productCard.viewProduct", { name: product.name })}
           className="flex h-32 items-center justify-center rounded-xl bg-muted/60 p-3 sm:h-36"
         >
           {product.image ? (
@@ -125,7 +128,7 @@ export function SpecialOfferCard({ product }: SpecialOfferCardProps) {
       {/* Rating — five stars in the deep yellow of the site's buttons. */}
       <div
         className="mt-2 flex items-center gap-0.5"
-        aria-label="Rated 5 out of 5 stars"
+        aria-label={t("productCard.ratingLabel")}
       >
         {Array.from({ length: 5 }).map((_, index) => (
           <Star

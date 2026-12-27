@@ -13,6 +13,7 @@ import {
   UserCog,
   Users,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   fetchDashboardOverview,
@@ -33,6 +34,7 @@ const formatCount = (value: number): string => value.toLocaleString("en-US");
  * every value reflects the live database and refreshes with the page.
  */
 export default function AdminOverviewPage() {
+  const t = useTranslations("admin");
   const [stats, setStats] = useState<DashboardOverviewStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +56,7 @@ export default function AdminOverviewPage() {
         setError(
           caught instanceof Error
             ? caught.message
-            : "Dashboard statistics could not be loaded.",
+            : t("overview.errorMessage"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -74,8 +76,8 @@ export default function AdminOverviewPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Admin Overview"
-        description="Platform-wide statistics for users, stores, orders and revenue."
+        title={t("overview.title")}
+        description={t("overview.description")}
         actions={
           <Button
             type="button"
@@ -87,7 +89,7 @@ export default function AdminOverviewPage() {
               aria-hidden="true"
               className={loading ? "size-4 animate-spin" : "size-4"}
             />
-            Refresh
+            {t("overview.refresh")}
           </Button>
         }
       />
@@ -101,7 +103,7 @@ export default function AdminOverviewPage() {
             className="size-8 text-destructive"
           />
           <div className="grid gap-1">
-            <p className="font-medium">Could not load dashboard statistics</p>
+            <p className="font-medium">{t("overview.errorTitle")}</p>
             <p className="max-w-md text-sm text-muted-foreground">{error}</p>
           </div>
           <button
@@ -109,51 +111,51 @@ export default function AdminOverviewPage() {
             onClick={refresh}
             className={buttonVariants({ variant: "outline" })}
           >
-            Try again
+            {t("common.tryAgain")}
           </button>
         </div>
       ) : stats ? (
         <StatGrid columns={4}>
           <StatCard
-            label="Total customers"
+            label={t("overview.stats.totalCustomers")}
             value={formatCount(stats.totalCustomers)}
             icon={Users}
           />
           <StatCard
-            label="Total store managers"
+            label={t("overview.stats.totalStoreManagers")}
             value={formatCount(stats.totalStoreManagers)}
             icon={UserCog}
           />
           <StatCard
-            label="Total stores"
+            label={t("overview.stats.totalStores")}
             value={formatCount(stats.totalStores)}
             icon={Store}
           />
           <StatCard
-            label="Total products"
+            label={t("overview.stats.totalProducts")}
             value={formatCount(stats.totalProducts)}
             icon={Boxes}
           />
           <StatCard
-            label="Total orders"
+            label={t("overview.stats.totalOrders")}
             value={formatCount(stats.totalOrders)}
             icon={Package}
           />
           <StatCard
-            label="Pending orders"
+            label={t("overview.stats.pendingOrders")}
             value={formatCount(stats.pendingOrders)}
             icon={Clock}
           />
           <StatCard
-            label="Delivered orders"
+            label={t("overview.stats.deliveredOrders")}
             value={formatCount(stats.deliveredOrders)}
             icon={BadgeCheck}
           />
           <StatCard
-            label="Total revenue"
+            label={t("overview.stats.totalRevenue")}
             value={formatBDT(stats.totalRevenue)}
             icon={DollarSign}
-            hint="Successful payments only"
+            hint={t("overview.stats.revenueHint")}
           />
         </StatGrid>
       ) : null}

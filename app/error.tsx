@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Home, LayoutDashboard, RefreshCw, TriangleAlert } from "lucide-react";
 
 import { useAuth } from "@/contexts/auth-context";
@@ -20,6 +21,8 @@ interface RootErrorProps {
  * direct link back to their own dashboard.
  */
 export default function RootError({ error, retry }: RootErrorProps) {
+  const t = useTranslations("errors");
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -29,7 +32,7 @@ export default function RootError({ error, retry }: RootErrorProps) {
   const message =
     error instanceof Error && error.message
       ? error.message
-      : "An unexpected error occurred while loading this page.";
+      : t("fallbackMessage");
 
   return (
     <section className="mx-auto flex min-h-[60vh] w-full max-w-[1200px] flex-col items-center justify-center gap-5 px-4 py-16 text-center">
@@ -38,11 +41,10 @@ export default function RootError({ error, retry }: RootErrorProps) {
       </span>
       <div className="flex flex-col items-center gap-2">
         <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">
-          Something went wrong
+          {t("title")}
         </h1>
         <p className="max-w-md text-sm text-muted-foreground md:text-base">
-          We hit an unexpected problem loading this page. Nothing was lost —
-          try again, or head back home.
+          {t("description")}
         </p>
         <p className="max-w-md break-words rounded-lg border border-border bg-muted px-3 py-2 font-mono text-xs text-muted-foreground">
           {message}
@@ -51,14 +53,14 @@ export default function RootError({ error, retry }: RootErrorProps) {
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Button onClick={retry} size="lg" className="gap-2">
           <RefreshCw aria-hidden="true" />
-          Try again
+          {t("tryAgain")}
         </Button>
         <Link
           href="/"
           className={buttonVariants({ variant: "outline", size: "lg" })}
         >
           <Home aria-hidden="true" />
-          Go home
+          {t("goHome")}
         </Link>
         {user ? (
           <Link
@@ -66,7 +68,7 @@ export default function RootError({ error, retry }: RootErrorProps) {
             className={buttonVariants({ variant: "outline", size: "lg" })}
           >
             <LayoutDashboard aria-hidden="true" />
-            Go to dashboard
+            {t("goToDashboard")}
           </Link>
         ) : null}
       </div>

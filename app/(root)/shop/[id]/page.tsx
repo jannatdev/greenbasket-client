@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { ProductDetails } from "@/components/shop/product-details";
+import { ProductDetails, ProductDetailsLoading } from "@/components/shop/product-details";
 
 /** Awaits the dynamic `id` segment, then renders the product page body. */
 async function ProductDetailsLoader({
@@ -16,11 +16,7 @@ async function ProductDetailsLoader({
 export default function ProductDetailsPage(props: PageProps<"/shop/[id]">) {
   return (
     <section className="mx-auto w-full max-w-[1200px] px-4 py-8">
-      <Suspense
-        fallback={
-          <p className="text-sm text-muted-foreground">Loading product…</p>
-        }
-      >
+      <Suspense fallback={<ProductDetailsLoading />}>
         <ProductDetailsLoader params={props.params} />
       </Suspense>
     </section>

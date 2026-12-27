@@ -1,1 +1,109 @@
-{}
+{
+  "hero": {
+    "sectionLabel": "Featured grocery offers",
+    "carouselLabel": "GreenBasket promotions",
+    "goToSlide": "Go to slide {index}: {title}",
+    "startShopping": "Start Shopping",
+    "slides": {
+      "fresh-vegetables": {
+        "title": "Fresh Vegetables, Straight From Nature",
+        "description": "Bring home farm-fresh vegetables and enjoy healthier meals every day.",
+        "imageAlt": "Farmer holding a basket full of fresh vegetables"
+      },
+      "seasonal-fruits": {
+        "title": "Nature's Sweetest Fruits, Delivered Fresh",
+        "description": "Discover delicious seasonal fruits, handpicked to bring freshness to your family.",
+        "imageAlt": "Paper bag filled with fresh fruits and vegetables"
+      },
+      "grocery-essentials": {
+        "title": "Everything You Need, All in One Basket",
+        "description": "Shop your everyday grocery essentials with convenience, quality, and affordable prices.",
+        "imageAlt": "Everyday grocery essentials packed in a paper bag"
+      }
+    }
+  },
+  "common": {
+    "shopNow": "Shop Now",
+    "viewAll": "View All",
+    "retry": "Retry",
+    "retryHint": "Please check your connection and try again.",
+    "inStock": "In Stock",
+    "outOfStock": "Out of Stock"
+  },
+  "categorySidebar": {
+    "ariaLabel": "Grocery categories",
+    "viewAllCategories": "View All Categories"
+  },
+  "featured": {
+    "sectionLabel": "Featured products",
+    "headingLead": "Featured",
+    "headingAccent": "Products",
+    "subtitle": "Discover Our Handpicked Selection Of Top-Rated And Trending Items. Limited Time Offers And Exclusive Deals Await!",
+    "prevLabel": "Previous products",
+    "nextLabel": "Next products",
+    "loadFallback": "Featured products could not be loaded.",
+    "emptyTitle": "No featured products yet",
+    "emptyDescription": "Fresh deals are on the way — check back soon for handpicked picks and exclusive offers."
+  },
+  "specialOffers": {
+    "sectionLabel": "Special offers",
+    "headingLead": "Special",
+    "headingAccent": "Offers",
+    "subtitleWithDiscount": "Save up to {discount}% on fresh picks while the offers last.",
+    "subtitleFallback": "Limited-time deals on fresh picks — grab them before they're gone.",
+    "bannerAlt": "Special offer on fresh organic groceries",
+    "bannerKicker": "Need New Food?",
+    "bannerLine1": "SPECIAL",
+    "bannerLine2": "OFFER",
+    "bannerStoreLine1": "2026 ORGANIC",
+    "bannerStoreLine2": "STORE",
+    "loadFallback": "Special offers could not be loaded.",
+    "emptyTitle": "No special offers right now",
+    "emptyDescription": "Fresh deals are on the way — check back soon for discounted picks."
+  },
+  "productCard": {
+    "discountBadge": "{discount}% OFF",
+    "newBadge": "New",
+    "addToCart": "Add to Cart",
+    "viewProduct": "View {name}",
+    "ratingLabel": "Rated 5 out of 5 stars",
+    "signInRequired": {
+      "title": "Sign in required",
+      "description": "{name} is in your cart — sign in to continue to checkout."
+    },
+    "addedToCart": {
+      "title": "Added to cart",
+      "description": "{name} added to your cart."
+    },
+    "addToCartError": {
+      "title": "Could not add to cart",
+      "description": "Something went wrong while updating your cart. Try again."
+    }
+  },
+  "newsletter": {
+    "sectionLabel": "Newsletter",
+    "headingLead": "Subscribe Newsletter",
+    "headingAccent": "To get New Offer",
+    "description": "We make your everyday shopping easier, fresher, and more affordable with quality products and reliable service.",
+    "emailPlaceholder": "Enter your email...",
+    "emailLabel": "Email address",
+    "submit": "Subscribe",
+    "invalidEmail": {
+      "title": "Enter a valid email",
+      "description": "Please type a valid email address to subscribe."
+    },
+    "success": {
+      "title": "You're subscribed!",
+      "description": "Offers and updates will be sent to {email}."
+    }
+  },
+  "whyChoose": {
+    "featureDescription": "We prepared special discounts you on grocery products.",
+    "features": {
+      "paymentOnlyOnline": "Payment Only Online",
+      "everydayNewStocks": "Everyday New Stocks",
+      "qualityAssurance": "Best Quality Assurance",
+      "fastDelivery": "Delivery Within 30 Mins"
+    }
+  }
+}

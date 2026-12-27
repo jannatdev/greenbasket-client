@@ -1,1 +1,30 @@
-{}
+{
+  "loading": "Loading",
+  "close": "Close",
+  "toast": {
+    "close": "Close toast"
+  },
+  "sidebar": {
+    "title": "Sidebar",
+    "description": "Displays the mobile sidebar.",
+    "toggle": "Toggle Sidebar"
+  },
+  "pagination": {
+    "label": "pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "previousPage": "Go to previous page",
+    "nextPage": "Go to next page",
+    "morePages": "More pages"
+  },
+  "carousel": {
+    "regionLabel": "carousel",
+    "slideLabel": "slide",
+    "previous": "Previous slide",
+    "next": "Next slide"
+  },
+  "breadcrumb": {
+    "label": "breadcrumb",
+    "more": "More"
+  }
+}

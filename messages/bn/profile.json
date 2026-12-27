@@ -1,1 +1,75 @@
-{}
+{
+  "page": {
+    "title": "আমার প্রোফাইল",
+    "description": "আপনার GreenBasket অ্যাকাউন্টের বিবরণ দেখুন এবং পরিচালনা করুন।"
+  },
+  "placeholder": {
+    "backToHome": "হোমে ফিরে যান"
+  },
+  "account": {
+    "detailsTitle": "অ্যাকাউন্টের বিবরণ",
+    "detailsDescription": "আপনার ব্যক্তিগত তথ্য ও যোগাযোগের বিবরণ আপডেট করুন।",
+    "fullName": "পুরো নাম",
+    "fullNamePlaceholder": "আপনার পুরো নাম",
+    "email": "ইমেইল ঠিকানা",
+    "emailPlaceholder": "you@example.com",
+    "phone": "ফোন নম্বর",
+    "phonePlaceholder": "+880 1XXX-XXXXXX",
+    "role": "ভূমিকা",
+    "roleHint": "প্ল্যাটফর্ম কর্তৃক পরিচালিত।",
+    "deliveryAddress": "ডেলিভারি ঠিকানা",
+    "addressPlaceholder": "বাড়ি, রাস্তা, এলাকা, শহর",
+    "saveChanges": "পরিবর্তন সংরক্ষণ করুন",
+    "cancel": "বাতিল করুন"
+  },
+  "security": {
+    "title": "নিরাপত্তা",
+    "description": "আপনার অ্যাকাউন্টের পাসওয়ার্ড সুরক্ষিত রাখুন।",
+    "currentPassword": "বর্তমান পাসওয়ার্ড",
+    "newPassword": "নতুন পাসওয়ার্ড",
+    "newPasswordHint": "কমপক্ষে 6 অক্ষর হতে হবে, বড় ও ছোট হাতের অক্ষরসহ।",
+    "confirmPassword": "নতুন পাসওয়ার্ড নিশ্চিত করুন",
+    "updatePassword": "পাসওয়ার্ড আপডেট করুন",
+    "signOutNote": "পাসওয়ার্ড পরিবর্তন করলে অন্য সব ডিভাইস থেকে আপনি সাইন আউট হবেন।"
+  },
+  "admin": {
+    "loadErrorTitle": "আপনার প্রোফাইল লোড করা যায়নি",
+    "loadErrorFallback": "আপনার প্রোফাইল লোড করা যায়নি।",
+    "updateErrorFallback": "আপনার প্রোফাইল আপডেট করা যায়নি।",
+    "tryAgain": "আবার চেষ্টা করুন",
+    "detailsTitle": "প্রোফাইলের বিবরণ",
+    "detailsDescription": "GreenBasket-এ আপনার অ্যাডমিন অ্যাকাউন্ট যেভাবে দেখানো হয়।",
+    "editProfile": "প্রোফাইল সম্পাদনা করুন",
+    "active": "সক্রিয়",
+    "inactive": "নিষ্ক্রিয়",
+    "profileImage": "প্রোফাইল ছবি",
+    "imageSet": "সেট করা হয়েছে",
+    "imageNotSet": "সেট করা হয়নি",
+    "infoTitle": "অ্যাকাউন্টের তথ্য",
+    "infoDescription": "আপনার অ্যাডমিন অ্যাকাউন্টের প্ল্যাটফর্ম-পরিচালিত তথ্য।",
+    "accountStatus": "অ্যাকাউন্টের অবস্থা",
+    "registered": "নিবন্ধনের তারিখ",
+    "lastUpdated": "সর্বশেষ আপডেট",
+    "profileImageUrl": "প্রোফাইল ছবির URL",
+    "imageHint": "খালি রাখলে আপনার আদ্যক্ষর অ্যাভাটার ব্যবহার হবে।",
+    "saving": "সংরক্ষণ হচ্ছে…"
+  },
+  "adminDialog": {
+    "title": "প্রোফাইল সম্পাদনা",
+    "description": "আপনার নাম, যোগাযোগের তথ্য ও প্রোফাইল ছবি আপডেট করুন।"
+  },
+  "validation": {
+    "nameRequired": "নাম আবশ্যক।",
+    "nameTooShort": "নাম কমপক্ষে 2 অক্ষরের হতে হবে।",
+    "nameTooLong": "নাম 120 অক্ষরের বেশি হতে পারবে না।",
+    "emailInvalid": "একটি সঠিক ইমেইল ঠিকানা লিখুন।",
+    "phoneInvalid": "একটি সঠিক যোগাযোগ নম্বর লিখুন।",
+    "imageInvalidUrl": "প্রোফাইল ছবি http বা https URL হতে হবে।",
+    "imageTooLong": "প্রোফাইল ছবির URL 500 অক্ষরের বেশি হতে পারবে না।"
+  },
+  "toast": {
+    "updatedTitle": "প্রোফাইল আপডেট হয়েছে",
+    "updatedDescription": "আপনার অ্যাকাউন্টের তথ্য সংরক্ষিত হয়েছে।",
+    "updateFailedTitle": "প্রোফাইল আপডেট করা যায়নি"
+  }
+}

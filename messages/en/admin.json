@@ -1,1 +1,114 @@
-{}
+{
+  "common": {
+    "tryAgain": "Try again",
+    "filterByStatus": "Filter by status",
+    "clearFilters": "Clear filters"
+  },
+  "overview": {
+    "title": "Admin Overview",
+    "description": "Platform-wide statistics for users, stores, orders and revenue.",
+    "refresh": "Refresh",
+    "errorTitle": "Could not load dashboard statistics",
+    "errorMessage": "Dashboard statistics could not be loaded.",
+    "stats": {
+      "totalCustomers": "Total customers",
+      "totalStoreManagers": "Total store managers",
+      "totalStores": "Total stores",
+      "totalProducts": "Total products",
+      "totalOrders": "Total orders",
+      "pendingOrders": "Pending orders",
+      "deliveredOrders": "Delivered orders",
+      "totalRevenue": "Total revenue",
+      "revenueHint": "Successful payments only"
+    }
+  },
+  "managers": {
+    "title": "Store Managers",
+    "description": "Review registered store managers, activate or deactivate their accounts.",
+    "cardTitle": "All managers",
+    "cardDescription": "Managers provisioned on the GreenBasket platform.",
+    "searchPlaceholder": "Search by name or email",
+    "searchLabel": "Search managers",
+    "statusOptions": {
+      "all": "All statuses",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "columns": {
+      "manager": "Manager",
+      "email": "Email",
+      "store": "Assigned store",
+      "status": "Status",
+      "joined": "Registered",
+      "actions": "Actions"
+    },
+    "notAssigned": "Not assigned",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "saving": "Saving…",
+    "retry": "Retry",
+    "errorTitle": "Could not load store managers",
+    "errorMessage": "Store managers could not be loaded.",
+    "empty": {
+      "filteredTitle": "No managers found",
+      "filteredDescription": "No store manager matches the current search or status filter.",
+      "title": "No managers yet",
+      "description": "Store managers who register on the platform will be listed here."
+    },
+    "toast": {
+      "activated": "Manager activated",
+      "deactivated": "Manager deactivated",
+      "activatedDescription": "{name}'s account is now active.",
+      "deactivatedDescription": "{name}'s account is now inactive.",
+      "errorTitle": "Could not update account status",
+      "errorMessage": "Please try again in a moment."
+    },
+    "dialog": {
+      "deactivateTitle": "Deactivate this account?",
+      "activateTitle": "Activate this account?",
+      "deactivateDescription": "{name} ({email}) will no longer be able to sign in as a store manager. You can reactivate the account at any time.",
+      "activateDescription": "{name} ({email}) will be able to sign in and manage their assigned store again.",
+      "cancel": "Cancel"
+    }
+  },
+  "transactions": {
+    "title": "Transactions",
+    "description": "Payment records for every order processed through GreenBasket.",
+    "cardTitle": "All transactions",
+    "cardDescription": "Payments recorded by the backend after verification, newest first.",
+    "searchPlaceholder": "Search transaction or order ID",
+    "searchLabel": "Search transactions",
+    "statuses": {
+      "all": "All Transactions",
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "columns": {
+      "transaction": "Transaction ID",
+      "order": "Order Number",
+      "customer": "Customer",
+      "amount": "Amount",
+      "status": "Payment Status",
+      "date": "Payment Date"
+    },
+    "errorTitle": "Could not load transactions",
+    "errorMessage": "Transactions could not be loaded.",
+    "empty": {
+      "filteredTitle": "No transactions found",
+      "filteredDescription": "No payment matches the current search or status filter.",
+      "title": "No transactions yet",
+      "description": "Verified payments will appear here once customers start checking out."
+    },
+    "pagination": {
+      "summary": "Showing page {page} of {totalPages} · {total, plural, one {# transaction} other {# transactions}}",
+      "previous": "Previous",
+      "next": "Next"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "Manage your administrator account information and security settings."
+  }
+}

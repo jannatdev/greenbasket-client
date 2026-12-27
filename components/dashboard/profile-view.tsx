@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { KeyRound, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { useAuth } from "@/contexts/auth-context";
 import { ROLE_LABELS } from "@/lib/dashboard-nav";
@@ -55,14 +56,17 @@ function initialsOf(name: string) {
  */
 export function ProfileView() {
   const { user } = useAuth();
+  const t = useTranslations("profile");
+  // Role display names live in the shared `dashboard` namespace (roles.*).
+  const td = useTranslations("dashboard");
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <Card className="lg:col-span-2">
         <CardHeader>
-          <CardTitle>Account details</CardTitle>
+          <CardTitle>{t("account.detailsTitle")}</CardTitle>
           <CardDescription>
-            Update your personal information and contact details.
+            {t("account.detailsDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
@@ -80,7 +84,7 @@ export function ProfileView() {
                     {user.email}
                   </p>
                   <Badge variant="secondary" className="mt-1.5">
-                    {ROLE_LABELS[user.role]}
+                    {td(`roles.${user.role}`)}
                   </Badge>
                 </>
               ) : (
@@ -93,49 +97,53 @@ export function ProfileView() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="profile-name" label="Full name">
+            <Field id="profile-name" label={t("account.fullName")}>
               <Input
                 id="profile-name"
                 name="name"
                 defaultValue={user?.name}
-                placeholder="Your full name"
+                placeholder={t("account.fullNamePlaceholder")}
                 autoComplete="name"
               />
             </Field>
-            <Field id="profile-email" label="Email address">
+            <Field id="profile-email" label={t("account.email")}>
               <Input
                 id="profile-email"
                 name="email"
                 type="email"
                 defaultValue={user?.email}
-                placeholder="you@example.com"
+                placeholder={t("account.emailPlaceholder")}
                 autoComplete="email"
               />
             </Field>
-            <Field id="profile-phone" label="Phone number">
+            <Field id="profile-phone" label={t("account.phone")}>
               <Input
                 id="profile-phone"
                 name="phone"
                 type="tel"
-                placeholder="+880 1XXX-XXXXXX"
+                placeholder={t("account.phonePlaceholder")}
                 autoComplete="tel"
               />
             </Field>
-            <Field id="profile-role" label="Role" hint="Managed by the platform.">
+            <Field
+              id="profile-role"
+              label={t("account.role")}
+              hint={t("account.roleHint")}
+            >
               <Input
                 id="profile-role"
-                value={user ? ROLE_LABELS[user.role] : ""}
+                value={user ? td(`roles.${user.role}`) : ""}
                 placeholder="—"
                 readOnly
                 disabled
               />
             </Field>
             <div className="sm:col-span-2">
-              <Field id="profile-address" label="Delivery address">
+              <Field id="profile-address" label={t("account.deliveryAddress")}>
                 <Textarea
                   id="profile-address"
                   name="address"
-                  placeholder="House, road, area, city"
+                  placeholder={t("account.addressPlaceholder")}
                   rows={3}
                 />
               </Field>
@@ -147,10 +155,10 @@ export function ProfileView() {
               type="button"
               className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              Save changes
+              {t("account.saveChanges")}
             </Button>
             <Button type="button" variant="outline">
-              Cancel
+              {t("account.cancel")}
             </Button>
           </div>
         </CardContent>
@@ -160,12 +168,12 @@ export function ProfileView() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShieldCheck aria-hidden="true" className="size-4.5 text-primary" />
-            Security
+            {t("security.title")}
           </CardTitle>
-          <CardDescription>Keep your account password safe.</CardDescription>
+          <CardDescription>{t("security.description")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Field id="current-password" label="Current password">
+          <Field id="current-password" label={t("security.currentPassword")}>
             <Input
               id="current-password"
               type="password"
@@ -175,8 +183,8 @@ export function ProfileView() {
           </Field>
           <Field
             id="new-password"
-            label="New password"
-            hint="Min. 6 characters with upper and lower case letters."
+            label={t("security.newPassword")}
+            hint={t("security.newPasswordHint")}
           >
             <Input
               id="new-password"
@@ -185,7 +193,10 @@ export function ProfileView() {
               autoComplete="new-password"
             />
           </Field>
-          <Field id="confirm-password" label="Confirm new password">
+          <Field
+            id="confirm-password"
+            label={t("security.confirmPassword")}
+          >
             <Input
               id="confirm-password"
               type="password"
@@ -195,10 +206,10 @@ export function ProfileView() {
           </Field>
           <Button type="button" variant="outline" className="gap-2">
             <KeyRound aria-hidden="true" className="size-4" />
-            Update password
+            {t("security.updatePassword")}
           </Button>
           <p className="text-xs text-muted-foreground">
-            Password changes sign you out of every other device.
+            {t("security.signOutNote")}
           </p>
         </CardContent>
       </Card>

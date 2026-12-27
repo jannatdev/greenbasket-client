@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Heart } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -17,23 +18,24 @@ import {
  * Shop Now call-to-action back to the catalogue.
  */
 export function EmptyWishlist() {
+  const t = useTranslations("shop");
+
   return (
     <Empty className="rounded-2xl border border-dashed bg-muted/40 px-6 py-14">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Heart aria-hidden="true" className="fill-destructive text-destructive" />
         </EmptyMedia>
-        <EmptyTitle className="text-lg">Your Wishlist is Empty!</EmptyTitle>
+        <EmptyTitle className="text-lg">{t("wishlist.emptyTitle")}</EmptyTitle>
         <EmptyDescription>
-          Tap the heart on any product to save your favorite groceries here —
-          your saved picks will always be one click away.
+          {t("wishlist.emptyDescription")}
         </EmptyDescription>
       </EmptyHeader>
       <Link
         href="/shop"
         className={`${buttonVariants({ className: "mt-4 gap-2" })} bg-primary text-primary-foreground hover:bg-primary/90`}
       >
-        Shop Now
+        {t("wishlist.shopNow")}
       </Link>
     </Empty>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeftRight,
@@ -50,14 +51,23 @@ interface ChatMessage {
 const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  content:
-    "Hello! I'm your GreenBasket AI Assistant. Ask me anything about groceries — I can recommend products from our live catalogue, build weekly shopping lists, suggest meal ingredients, find alternatives and explain units and quantities.",
+  // Rendered from `messages/<locale>/ai.json` (`welcome`) on mount.
+  content: "",
 };
+
+/** Chip-label keys of the starter prompts (`suggestions.*`). */
+type SuggestionLabel =
+  | "weeklyList"
+  | "healthyRecommendations"
+  | "budgetFriendly"
+  | "mealBased"
+  | "alternatives"
+  | "unitsAndQuantities";
 
 /** One clickable starter prompt on the welcome screen. */
 interface Suggestion {
-  /** Short label shown on the chip. */
-  label: string;
+  /** Translation key of the short label shown on the chip. */
+  label: SuggestionLabel;
   /** Lucide icon rendered next to the label. */
   icon: LucideIcon;
   /** The predefined question sent to the Gemini backend on click. */
@@ -73,37 +83,37 @@ interface Suggestion {
  */
 const SUGGESTIONS: Suggestion[] = [
   {
-    label: "Weekly Shopping List",
+    label: "weeklyList",
     icon: ClipboardList,
     prompt:
       "Create a weekly grocery shopping list for a family of four, grouped by category, using only products from your catalogue.",
   },
   {
-    label: "Healthy Grocery Recommendations",
+    label: "healthyRecommendations",
     icon: HeartPulse,
     prompt:
       "Recommend healthy grocery products from your catalogue for a balanced diet and explain why each one is a good choice.",
   },
   {
-    label: "Budget-Friendly Shopping",
+    label: "budgetFriendly",
     icon: PiggyBank,
     prompt:
       "I am on a tight budget. Recommend the best-value products in your catalogue with their prices.",
   },
   {
-    label: "Meal-Based Suggestions",
+    label: "mealBased",
     icon: UtensilsCrossed,
     prompt:
       "Suggest the groceries I need for breakfast, lunch, dinner and snacks, using available products from your catalogue.",
   },
   {
-    label: "Product Alternatives",
+    label: "alternatives",
     icon: ArrowLeftRight,
     prompt:
       "Suggest suitable alternatives from your catalogue when a product is unavailable or out of stock, and explain why each alternative fits.",
   },
   {
-    label: "Units and Quantities",
+    label: "unitsAndQuantities",
     icon: Scale,
     prompt:
       "Help me understand grocery units and quantities — when should I buy in grams, kilograms, liters or pieces, and how much is enough?",
@@ -117,16 +127,21 @@ const nextId = (): string => `msg-${++messageSeq}-${Date.now()}`;
 /**
  * Short, customer-safe failure texts. `ApiError` already carries the
  * server's friendly message; only the raw network failure (status 0)
- * gets its own wording — no stack traces or API details, ever.
+ * gets its own wording — no stack traces or API details, ever. The two
+ * fallbacks are translated texts supplied by the caller.
  */
-const friendlyError = (error: unknown): string => {
+const friendlyError = (
+  error: unknown,
+  serverUnreachable: string,
+  genericFailure: string,
+): string => {
   if (error instanceof ApiError) {
     if (error.status === 0) {
-      return "I can't reach the GreenBasket server right now. Check that the backend is running, then retry.";
+      return serverUnreachable;
     }
     return error.message;
   }
-  return "Something went wrong while talking to the assistant. Please retry.";
+  return genericFailure;
 };
 
 /**
@@ -142,11 +157,14 @@ export default function AIAssistant() {
   const router = useRouter();
   const { user, isPending } = useAuth();
   const reduceMotion = useReducedMotion();
+  const t = useTranslations("ai");
 
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
+    { ...WELCOME_MESSAGE, content: t("welcome") },
+  ]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -212,7 +230,11 @@ export default function AIAssistant() {
         {
           id: nextId(),
           role: "assistant",
-          content: friendlyError(error),
+          content: friendlyError(
+            error,
+            t("errors.serverUnreachable"),
+            t("errors.generic"),
+          ),
           failed: true,
           retryText: text,
           retryHistory: history,
@@ -237,8 +259,8 @@ export default function AIAssistant() {
       if (isPending) return;
       toast.add({
         type: "info",
-        title: "Sign in required",
-        description: "Please sign in to chat with the AI assistant.",
+        title: t("signIn.required"),
+        description: t("signIn.toChat"),
       });
       router.push(loginUrlFor(pathname));
       return;
@@ -279,7 +301,7 @@ export default function AIAssistant() {
           >
             <Button
               onClick={() => setIsOpen(true)}
-              aria-label="Open the GreenBasket AI assistant"
+              aria-label={t("assistant.openLabel")}
               className="size-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
             >
               <Sparkles aria-hidden="true" className="size-6" />
@@ -294,7 +316,7 @@ export default function AIAssistant() {
           <motion.div
             key="ai-window"
             role="dialog"
-            aria-label="GreenBasket AI Assistant"
+            aria-label={t("assistant.title")}
             initial={
               reduceMotion
                 ? { opacity: 0 }
@@ -318,20 +340,20 @@ export default function AIAssistant() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-primary-foreground">
-                  GreenBasket AI Assistant
+                  {t("assistant.title")}
                 </p>
                 <p className="flex items-center gap-1.5 text-xs text-primary-foreground/85">
                   <span
                     aria-hidden="true"
                     className="size-1.5 animate-pulse rounded-full bg-emerald-400"
                   />
-                  Online · grocery help
+                  {t("assistant.status")}
                 </p>
               </div>
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Close the assistant"
+                aria-label={t("assistant.closeLabel")}
                 onClick={() => setIsOpen(false)}
                 className="text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
               >
@@ -403,7 +425,7 @@ export default function AIAssistant() {
                               className="gap-1.5"
                             >
                               <RotateCcw aria-hidden="true" className="size-3.5" />
-                              Retry
+                              {t("chat.retry")}
                             </Button>
                             {message.signInHref ? (
                               <Button
@@ -411,7 +433,7 @@ export default function AIAssistant() {
                                 variant="ghost"
                                 size="sm"
                               >
-                                Sign in
+                                {t("signIn.button")}
                               </Button>
                             ) : null}
                           </div>
@@ -458,7 +480,7 @@ export default function AIAssistant() {
                 {!loading && unusedSuggestions.length > 0 ? (
                   <div className="flex flex-col gap-2 pl-9">
                     <p className="text-xs font-medium text-muted-foreground">
-                      Quick questions
+                      {t("chat.quickQuestions")}
                     </p>
                     <div className="grid grid-cols-2 gap-1.5">
                       {unusedSuggestions.map(({ label, icon: Icon, prompt }) => (
@@ -474,7 +496,7 @@ export default function AIAssistant() {
                             className="size-4 shrink-0 text-primary"
                           />
                           <span className="text-xs font-medium leading-snug">
-                            {label}
+                            {t(`suggestions.${label}`)}
                           </span>
                         </Button>
                       ))}
@@ -506,17 +528,17 @@ export default function AIAssistant() {
                         send(input);
                       }
                     }}
-                    placeholder="Ask about groceries…"
+                    placeholder={t("chat.inputPlaceholder")}
                     disabled={loading || isPending}
                     maxLength={1000}
-                    aria-label="Message the AI assistant"
+                    aria-label={t("chat.inputLabel")}
                     className="h-10 rounded-xl"
                   />
                   <Button
                     type="submit"
                     size="icon"
                     disabled={loading || !input.trim()}
-                    aria-label="Send message"
+                    aria-label={t("chat.sendLabel")}
                     className="size-10 shrink-0 rounded-xl"
                   >
                     <Send aria-hidden="true" className="size-4" />
@@ -527,7 +549,7 @@ export default function AIAssistant() {
                   render={<Link href={loginUrlFor(pathname)} />}
                   className="w-full rounded-xl"
                 >
-                  Sign in to chat with the assistant
+                  {t("signIn.chatButton")}
                 </Button>
               )}
             </form>

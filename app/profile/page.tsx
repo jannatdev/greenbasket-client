@@ -1,10 +1,16 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { PagePlaceholder } from "@/components/shared/page-placeholder";
 
 export default function ProfilePage() {
+  const t = useTranslations("profile");
+
   return (
     <PagePlaceholder
-      title="My Profile"
-      description="View and manage your GreenBasket account details."
+      title={t("page.title")}
+      description={t("page.description")}
     />
   );
 }

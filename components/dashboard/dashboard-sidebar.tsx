@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { LogOut, ShoppingBasket } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { useAuth } from "@/contexts/auth-context";
@@ -41,13 +42,18 @@ interface DashboardSidebarProps {
  */
 export function DashboardSidebar({ nav }: DashboardSidebarProps) {
   const { user, signOut } = useAuth();
+  const t = useTranslations("dashboard");
+  // The sidebar slug `customer` maps to the stored role `normal-user`.
+  const roleKey = nav.slug === "customer" ? "normal-user" : nav.slug;
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <Link
           href={nav.rootHref}
-          aria-label={`${nav.roleLabel} dashboard`}
+          aria-label={t("sidebar.homeDashboardAria", {
+            role: t(`roles.${roleKey}`),
+          })}
           className="flex items-center gap-2.5 rounded-md p-2 outline-none hover:bg-sidebar-accent focus-visible:ring-2"
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -61,7 +67,7 @@ export function DashboardSidebar({ nav }: DashboardSidebarProps) {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Menu</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("sidebar.menu")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarNav items={nav.items} />
           </SidebarGroupContent>
@@ -74,7 +80,7 @@ export function DashboardSidebar({ nav }: DashboardSidebarProps) {
           <SidebarMenuItem>
             <SidebarMenuButton
               render={<Link href={`${nav.rootHref}/profile`} />}
-              tooltip="Profile"
+              tooltip={t("actions.profile")}
               className="h-auto gap-2.5 p-2"
             >
               <Avatar size="sm">
@@ -89,7 +95,7 @@ export function DashboardSidebar({ nav }: DashboardSidebarProps) {
                       {user.name}
                     </span>
                     <span className="w-full truncate text-xs text-muted-foreground">
-                      {ROLE_LABELS[user.role]}
+                      {t(`roles.${user.role}`)}
                     </span>
                   </>
                 ) : (
@@ -103,12 +109,12 @@ export function DashboardSidebar({ nav }: DashboardSidebarProps) {
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
-              tooltip="Log out"
+              tooltip={t("actions.logout")}
               onClick={() => void signOut()}
               className="text-muted-foreground hover:text-destructive data-active:text-destructive"
             >
               <LogOut aria-hidden="true" />
-              <span>Log out</span>
+              <span>{t("actions.logout")}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

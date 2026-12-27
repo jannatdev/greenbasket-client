@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -50,6 +51,7 @@ export function PaymentSuccessContent({
 }: PaymentSuccessContentProps) {
   const { user, isPending } = useAuth();
   const { removeOrderedItems } = useCart();
+  const t = useTranslations("payment");
   const [verification, setVerification] = useState<PaymentVerification | null>(
     null,
   );
@@ -77,8 +79,8 @@ export function PaymentSuccessContent({
         removeOrderedItems(result.items);
         toast.add({
           type: "success",
-          title: "Payment confirmed",
-          description: `Order ${result.orderId} has been paid successfully.`,
+          title: t("toast.paidTitle"),
+          description: t("toast.paidDescription", { orderId: result.orderId }),
         });
       }
     } catch (caught) {
@@ -88,12 +90,12 @@ export function PaymentSuccessContent({
       setError(
         caught instanceof Error && caught.message
           ? caught.message
-          : "Payment verification failed.",
+          : t("verifyFailed.fallback"),
       );
     } finally {
       setChecking(false);
     }
-  }, [sessionId, removeOrderedItems]);
+  }, [sessionId, removeOrderedItems, t]);
 
   /** Manual retry: show the spinner again, then re-verify. */
   const recheck = () => {
@@ -108,7 +110,7 @@ export function PaymentSuccessContent({
     if (isPending) return;
     if (!user) {
       setNeedsLogin(true);
-      setError("Please sign in to verify this payment.");
+      setError(t("signInRequired.message"));
       setChecking(false);
       return;
     }
@@ -127,8 +129,8 @@ export function PaymentSuccessContent({
             className="size-10 animate-spin text-primary"
           />
         }
-        title="Confirming your payment"
-        description="Please wait while we verify this payment with Stripe. This only takes a moment."
+        title={t("verifying.title")}
+        description={t("verifying.description")}
       />
     );
   }
@@ -142,7 +144,7 @@ export function PaymentSuccessContent({
             className="size-10 text-destructive"
           />
         }
-        title={needsLogin ? "Sign in required" : "We could not verify the payment"}
+        title={needsLogin ? t("signInRequired.title") : t("verifyFailed.title")}
         description={error}
         actions={
           needsLogin ? (
@@ -155,16 +157,16 @@ export function PaymentSuccessContent({
                 />
               }
             >
-              Sign in to verify
+              {t("signInRequired.button")}
             </Button>
           ) : (
             <>
               <Button onClick={recheck} disabled={checking}>
                 <RefreshCw aria-hidden="true" className="size-4" />
-                Try again
+                {t("retry")}
               </Button>
               <Button render={<Link href="/dashboard/customer/checkout" />} variant="outline">
-                Back to checkout
+                {t("backToCheckout")}
               </Button>
             </>
           )
@@ -182,14 +184,11 @@ export function PaymentSuccessContent({
           <span className="flex size-14 items-center justify-center rounded-full bg-primary/10">
             <CheckCircle2 aria-hidden="true" className="size-8 text-primary" />
           </span>
-          <CardTitle className="text-2xl">Payment successful!</CardTitle>
-          <CardDescription>
-            Your payment was confirmed by Stripe. A confirmation will be sent
-            to your email.
-          </CardDescription>
+          <CardTitle className="text-2xl">{t("success.title")}</CardTitle>
+          <CardDescription>{t("success.description")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
-          <DetailRow label="Order ID">
+          <DetailRow label={t("detail.orderId")}>
             <Link
               href={`/dashboard/customer/orders/${verification.orderId}`}
               className="font-medium text-primary underline-offset-4 hover:underline"
@@ -197,19 +196,19 @@ export function PaymentSuccessContent({
               {verification.orderId}
             </Link>
           </DetailRow>
-          <DetailRow label="Transaction ID">
+          <DetailRow label={t("detail.transactionId")}>
             <span className="font-mono break-all">
               {verification.transactionId ?? "—"}
             </span>
           </DetailRow>
-          <DetailRow label="Amount">
+          <DetailRow label={t("detail.amount")}>
             <span className="font-semibold tabular-nums">
               {formatPrice(verification.amount)}
             </span>
           </DetailRow>
-          <DetailRow label="Payment status">
+          <DetailRow label={t("detail.paymentStatus")}>
             <Badge className="border-transparent bg-primary/10 text-primary">
-              Paid
+              {t("paid")}
             </Badge>
           </DetailRow>
 
@@ -218,14 +217,14 @@ export function PaymentSuccessContent({
               render={<Link href="/dashboard/customer/orders" />}
               className="flex-1"
             >
-              My Orders
+              {t("myOrders")}
             </Button>
             <Button
               render={<Link href={`/dashboard/customer/orders/${verification.orderId}`} />}
               variant="outline"
               className="flex-1"
             >
-              View order details
+              {t("viewOrderDetails")}
             </Button>
           </div>
           <Button
@@ -234,7 +233,7 @@ export function PaymentSuccessContent({
             className="w-full"
           >
             <ShoppingCart aria-hidden="true" className="size-4" />
-            Continue shopping
+            {t("continueShopping")}
           </Button>
         </CardContent>
       </Card>
@@ -252,10 +251,13 @@ export function PaymentSuccessContent({
         }
         title={
           verification.status === "failed"
-            ? "Payment failed"
-            : "Payment was not completed"
+            ? t("fail.title")
+            : t("result.notCompleted.title")
         }
-        description={`${verification.message} Your order ${verification.orderId} is still unpaid and your cart was kept exactly as it was.`}
+        description={t("result.unpaidDescription", {
+          message: verification.message,
+          orderId: verification.orderId,
+        })}
         actions={
           <>
             <RetryPaymentButton orderId={verification.orderId} />
@@ -263,7 +265,7 @@ export function PaymentSuccessContent({
               render={<Link href="/dashboard/customer/checkout" />}
               variant="outline"
             >
-              Back to checkout
+              {t("backToCheckout")}
             </Button>
           </>
         }
@@ -275,19 +277,22 @@ export function PaymentSuccessContent({
   return (
     <StatusCard
       icon={<Clock aria-hidden="true" className="size-10 text-muted-foreground" />}
-      title="Payment is processing"
-      description={`${verification.message} Your order ${verification.orderId} stays unpaid until Stripe confirms it - your cart is untouched.`}
+      title={t("result.processing.title")}
+      description={t("result.processing.description", {
+        message: verification.message,
+        orderId: verification.orderId,
+      })}
       actions={
         <>
           <Button onClick={recheck} disabled={checking}>
             <RefreshCw aria-hidden="true" className="size-4" />
-            Check again
+            {t("checkAgain")}
           </Button>
           <Button
             render={<Link href={`/dashboard/customer/orders/${verification.orderId}`} />}
             variant="outline"
           >
-            View order
+            {t("viewOrder")}
           </Button>
         </>
       }

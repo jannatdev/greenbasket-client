@@ -39,8 +39,8 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <article className="group flex h-full flex-col rounded-2xl border border-primary/30 bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
       {/* Status row: discount pill (left) + availability + wishlist heart
-          (right). The heart is a client component; this card stays a
-          server component because every prop it passes is serializable. */}
+          (right). The heart is a client component, so this card renders
+          on the client as well (every prop it passes is serializable). */}
       <div className="flex items-start justify-between gap-2">
         <div>
           {discount !== null ? (

@@ -1,1 +1,30 @@
-{}
+{
+  "loading": "লোড হচ্ছে",
+  "close": "বন্ধ করুন",
+  "toast": {
+    "close": "টোস্ট বন্ধ করুন"
+  },
+  "sidebar": {
+    "title": "সাইডবার",
+    "description": "মোবাইল সাইডবার দেখায়।",
+    "toggle": "সাইডবার টগল করুন"
+  },
+  "pagination": {
+    "label": "পেজিনেশন",
+    "previous": "আগের",
+    "next": "পরের",
+    "previousPage": "আগের পাতায় যান",
+    "nextPage": "পরের পাতায় যান",
+    "morePages": "আরও পাতা"
+  },
+  "carousel": {
+    "regionLabel": "ক্যারোসেল",
+    "slideLabel": "স্লাইড",
+    "previous": "আগের স্লাইড",
+    "next": "পরের স্লাইড"
+  },
+  "breadcrumb": {
+    "label": "ব্রেডক্রাম্ব",
+    "more": "আরও"
+  }
+}

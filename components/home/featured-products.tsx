@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   ChevronLeft,
@@ -67,13 +68,14 @@ const selectFeatured = (products: Product[]): Product[] =>
 function CarouselNav() {
   const { scrollPrev, scrollNext, canScrollPrev, canScrollNext } =
     useCarousel();
+  const t = useTranslations("home");
 
   return (
     <div className="flex shrink-0 items-center gap-2">
       <Button
         variant="outline"
         size="icon"
-        aria-label="Previous products"
+        aria-label={t("featured.prevLabel")}
         disabled={!canScrollPrev}
         onClick={scrollPrev}
         className="size-10 rounded-full bg-card text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-40"
@@ -83,7 +85,7 @@ function CarouselNav() {
       <Button
         variant="outline"
         size="icon"
-        aria-label="Next products"
+        aria-label={t("featured.nextLabel")}
         disabled={!canScrollNext}
         onClick={scrollNext}
         className="size-10 rounded-full bg-card text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-40"
@@ -129,6 +131,7 @@ export function FeaturedProductsSkeleton() {
  */
 export function FeaturedProducts() {
   const reduceMotion = useReducedMotion() ?? false;
+  const t = useTranslations("home");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -150,7 +153,7 @@ export function FeaturedProducts() {
         setError(
           caught instanceof Error && caught.message
             ? caught.message
-            : "Featured products could not be loaded.",
+            : t("featured.loadFallback"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -165,7 +168,7 @@ export function FeaturedProducts() {
 
   return (
     <motion.section
-      aria-label="Featured products"
+      aria-label={t("featured.sectionLabel")}
       initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
@@ -176,7 +179,8 @@ export function FeaturedProducts() {
         {/* Heading with the decorative star + arrows aligned right. */}
         <div className="flex items-center justify-between gap-4">
           <h2 className="flex min-w-0 items-center gap-2 text-xl font-bold text-foreground sm:text-3xl">
-            Featured <span className="text-primary">Products</span>
+            {t("featured.headingLead")}{" "}
+            <span className="text-primary">{t("featured.headingAccent")}</span>
             <Star
               aria-hidden="true"
               className="size-4 shrink-0 fill-orange-500 text-orange-500 sm:size-5"
@@ -186,8 +190,7 @@ export function FeaturedProducts() {
         </div>
 
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Discover Our Handpicked Selection Of Top-Rated And Trending Items.
-          Limited Time Offers And Exclusive Deals Await!
+          {t("featured.subtitle")}
         </p>
 
         <div className="mt-6">
@@ -202,7 +205,7 @@ export function FeaturedProducts() {
               <div>
                 <p className="font-semibold text-foreground">{error}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Please check your connection and try again.
+                  {t("common.retryHint")}
                 </p>
               </div>
               <Button
@@ -210,7 +213,7 @@ export function FeaturedProducts() {
                 onClick={() => setReloadKey((key) => key + 1)}
                 className="mt-1 gap-2 rounded-full"
               >
-                Retry
+                {t("common.retry")}
               </Button>
             </div>
           ) : products.length === 0 ? (
@@ -220,11 +223,10 @@ export function FeaturedProducts() {
                   <Package aria-hidden="true" />
                 </EmptyMedia>
                 <EmptyTitle className="text-base">
-                  No featured products yet
+                  {t("featured.emptyTitle")}
                 </EmptyTitle>
                 <EmptyDescription>
-                  Fresh deals are on the way — check back soon for handpicked
-                  picks and exclusive offers.
+                  {t("featured.emptyDescription")}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>

@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, ChevronDown, LogOut, User } from "lucide-react";
+import { useMessages, useTranslations } from "next-intl";
 
 import { useAuth } from "@/contexts/auth-context";
 import {
@@ -44,17 +45,20 @@ interface Crumb {
  */
 function useCrumbs(nav: DashboardNav): Crumb[] {
   const pathname = usePathname();
+  const t = useTranslations("dashboard");
+  const messages = useMessages();
+  const navItems = messages.dashboard.navItems as Record<string, string>;
 
   /** Leading crumb — returns the user to the public home page. */
-  const homeCrumb: Crumb = { label: "Home", href: "/" };
+  const homeCrumb: Crumb = { label: t("breadcrumbs.home"), href: "/" };
 
   if (pathname === nav.rootHref) {
-    return [homeCrumb, { label: "Overview" }];
+    return [homeCrumb, { label: t("navItems.overview") }];
   }
 
   const crumbs: Crumb[] = [
     homeCrumb,
-    { label: "Dashboard", href: nav.rootHref },
+    { label: t("breadcrumbs.dashboard"), href: nav.rootHref },
   ];
   const suffix = pathname.slice(nav.rootHref.length).split("/").filter(Boolean);
 
@@ -64,7 +68,9 @@ function useCrumbs(nav: DashboardNav): Crumb[] {
     const isLast = index === suffix.length - 1;
 
     crumbs.push({
-      label: item?.label ?? prettifySegment(segment),
+      label: item
+        ? t(`navItems.${item.labelKey}`)
+        : (navItems[segment] ?? prettifySegment(segment)),
       href: isLast ? undefined : href,
     });
   });
@@ -108,10 +114,12 @@ function Breadcrumbs({ nav }: { nav: DashboardNav }) {
 
 /** Bell with a dropdown containing a UI-only empty state. */
 function NotificationMenu() {
+  const t = useTranslations("dashboard");
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Notifications"
+        aria-label={t("notifications.label")}
         className="relative flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <Bell aria-hidden="true" className="size-4.5" />
@@ -122,15 +130,15 @@ function NotificationMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
         <DropdownMenuLabel className="flex items-center justify-between text-foreground">
-          Notifications
-          <Badge variant="secondary">New</Badge>
+          {t("notifications.label")}
+          <Badge variant="secondary">{t("notifications.new")}</Badge>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <div className="flex flex-col items-center gap-1.5 px-4 py-7 text-center">
           <Bell aria-hidden="true" className="size-5 text-muted-foreground" />
-          <p className="text-sm font-medium">No new notifications</p>
+          <p className="text-sm font-medium">{t("notifications.emptyTitle")}</p>
           <p className="text-xs text-muted-foreground">
-            Order, stock and payment alerts will appear here.
+            {t("notifications.emptyDescription")}
           </p>
         </div>
       </DropdownMenuContent>
@@ -150,6 +158,7 @@ function initialsOf(name: string) {
 /** Avatar dropdown with Profile (link) and Log out (UI only). */
 function UserMenu({ nav }: { nav: DashboardNav }) {
   const { user, signOut } = useAuth();
+  const t = useTranslations("dashboard");
 
   if (!user) {
     return (
@@ -163,7 +172,7 @@ function UserMenu({ nav }: { nav: DashboardNav }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Open user menu"
+        aria-label={t("userMenu.openAria")}
         className="flex max-w-44 items-center gap-2 rounded-full py-1 pr-2 pl-1 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <Avatar size="sm">
@@ -176,7 +185,7 @@ function UserMenu({ nav }: { nav: DashboardNav }) {
             {user.name}
           </span>
           <span className="max-w-28 truncate text-xs leading-tight text-muted-foreground">
-            {ROLE_LABELS[user.role]}
+            {t(`roles.${user.role}`)}
           </span>
         </span>
         <ChevronDown
@@ -188,7 +197,7 @@ function UserMenu({ nav }: { nav: DashboardNav }) {
         <DropdownMenuLabel className="text-foreground">
           {user.name}
           <span className="block font-normal text-muted-foreground">
-            {ROLE_LABELS[user.role]}
+            {t(`roles.${user.role}`)}
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -197,7 +206,7 @@ function UserMenu({ nav }: { nav: DashboardNav }) {
           className="gap-2"
         >
           <User aria-hidden="true" />
-          Profile
+          {t("actions.profile")}
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
@@ -205,7 +214,7 @@ function UserMenu({ nav }: { nav: DashboardNav }) {
           className="gap-2"
         >
           <LogOut aria-hidden="true" />
-          Log out
+          {t("actions.logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

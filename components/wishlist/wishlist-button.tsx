@@ -2,6 +2,7 @@
 
 import type { MouseEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import { Heart, Loader2 } from "lucide-react";
 
@@ -43,6 +44,7 @@ export function WishlistButton({
   const { user, isPending: authPending } = useAuth();
   const { hydrated, has, isSaving, addItem, removeItem } = useWishlist();
   const reduceMotion = useReducedMotion() ?? false;
+  const t = useTranslations("shop");
 
   const saved = has(product._id);
   const saving = isSaving(product._id);
@@ -59,8 +61,8 @@ export function WishlistButton({
     if (!user) {
       toast.add({
         type: "info",
-        title: "Sign in required",
-        description: "Sign in to save products to your wishlist.",
+        title: t("wishlist.signInRequiredTitle"),
+        description: t("wishlist.signInRequiredDescription"),
       });
       // Preserve the destination (including any filters/search query)
       // so login returns the visitor to this exact page.
@@ -77,7 +79,9 @@ export function WishlistButton({
     if (failure !== null) {
       toast.add({
         type: "error",
-        title: saved ? "Could not remove product" : "Could not save product",
+        title: saved
+          ? t("wishlist.removeErrorTitle")
+          : t("wishlist.saveErrorTitle"),
         description: failure,
       });
       return;
@@ -85,10 +89,10 @@ export function WishlistButton({
 
     toast.add({
       type: "success",
-      title: saved ? "Removed from wishlist" : "Saved to wishlist",
+      title: saved ? t("wishlist.removedTitle") : t("wishlist.savedTitle"),
       description: saved
-        ? `${product.name} was removed from your wishlist.`
-        : `${product.name} was added to your wishlist.`,
+        ? t("wishlist.removedDescription", { name: product.name })
+        : t("wishlist.savedDescription", { name: product.name }),
     });
   };
 
@@ -100,10 +104,10 @@ export function WishlistButton({
       aria-pressed={saved}
       aria-label={
         saved
-          ? `Remove ${product.name} from wishlist`
-          : `Save ${product.name} to wishlist`
+          ? t("wishlist.removeFromAria", { name: product.name })
+          : t("wishlist.saveToAria", { name: product.name })
       }
-      title={saved ? "Remove from wishlist" : "Save to wishlist"}
+      title={saved ? t("wishlist.removeTitle") : t("wishlist.saveTitle")}
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full border border-border bg-card/95 text-muted-foreground shadow-sm transition-all duration-200 hover:border-destructive/40 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60",
         size === "sm" ? "size-8" : "size-11",

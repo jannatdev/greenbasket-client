@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Home, ShoppingBasket, Store } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -9,6 +12,8 @@ import { buttonVariants } from "@/components/ui/button";
  * its own navigation back into the app.
  */
 export default function NotFound() {
+  const t = useTranslations("errors");
+
   return (
     <section className="mx-auto flex min-h-[75vh] w-full max-w-[1200px] flex-col items-center justify-center gap-6 px-4 py-24 text-center">
       <span className="flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg">
@@ -19,24 +24,23 @@ export default function NotFound() {
           404
         </p>
         <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">
-          Page not found
+          {t("notFound.title")}
         </h1>
         <p className="max-w-md text-sm text-muted-foreground md:text-base">
-          The page you are looking for does not exist, has been moved, or the
-          link is outdated. Fresh groceries are just a click away.
+          {t("notFound.description")}
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Link href="/" className={buttonVariants({ size: "lg" })}>
           <Home aria-hidden="true" />
-          Go home
+          {t("goHome")}
         </Link>
         <Link
           href="/shop"
           className={buttonVariants({ variant: "outline", size: "lg" })}
         >
           <Store aria-hidden="true" />
-          Browse shop
+          {t("notFound.browseShop")}
         </Link>
       </div>
     </section>

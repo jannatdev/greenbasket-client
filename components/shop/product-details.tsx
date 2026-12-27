@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   Minus,
@@ -18,13 +19,12 @@ import { useCart } from "@/contexts/cart-context";
 import { fetchProduct } from "@/lib/api/products";
 import {
   BRAND_AMBER,
-  categoryLabel,
   discountPercent,
   effectivePrice,
   formatPrice,
   isOutOfStock,
-  unitLabel,
 } from "@/lib/product-format";
+import { useCategoryLabel, useUnitLabel } from "@/lib/i18n/product-labels";
 import type { Product } from "@/lib/types";
 import {
   Breadcrumb,
@@ -47,29 +47,48 @@ interface ProductDetailsProps {
 
 /** Home → Products → Product Details, shared by every state below. */
 function Breadcrumbs() {
+  const t = useTranslations("shop");
+
   return (
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
+          <BreadcrumbLink render={<Link href="/" />}>
+            {t("details.home")}
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink render={<Link href="/shop" />}>Products</BreadcrumbLink>
+          <BreadcrumbLink render={<Link href="/shop" />}>
+            {t("details.products")}
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>Product Details</BreadcrumbPage>
+          <BreadcrumbPage>{t("details.current")}</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
   );
 }
 
+/**
+ * Suspense fallback for `/shop/[id]` — rendered by the server page while
+ * the dynamic `id` segment streams in.
+ */
+export function ProductDetailsLoading() {
+  const t = useTranslations("shop");
+
+  return <p className="text-sm text-muted-foreground">{t("page.loadingProduct")}</p>;
+}
+
 /** Full product page body: loads one product and renders its details. */
 export function ProductDetails({ id }: ProductDetailsProps) {
   const router = useRouter();
   const { addItem } = useCart();
+  const t = useTranslations("shop");
+  const categoryLabel = useCategoryLabel();
+  const unitLabel = useUnitLabel();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -96,7 +115,7 @@ export function ProductDetails({ id }: ProductDetailsProps) {
           setError(
             caught instanceof Error
               ? caught.message
-              : "The product could not be loaded.",
+              : t("details.loadFallback"),
           );
         }
       } finally {
@@ -135,17 +154,17 @@ export function ProductDetails({ id }: ProductDetailsProps) {
           />
           <div>
             <p className="font-semibold text-foreground">
-              {error ?? "Product not found"}
+              {error ?? t("details.notFound")}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              This product may have been removed or the link is out of date.
+              {t("details.notFoundHint")}
             </p>
           </div>
           <Button
             render={<Link href="/shop" />}
             className="mt-2"
           >
-            Browse products
+            {t("common.browseProducts")}
           </Button>
         </div>
       </div>
@@ -180,8 +199,11 @@ export function ProductDetails({ id }: ProductDetailsProps) {
 
       toast.add({
         type: "success",
-        title: "Added to cart",
-        description: `${selectedQuantity} × ${product.name} added to your cart.`,
+        title: t("details.addedToCart"),
+        description: t("details.addedToCartDescription", {
+          quantity: selectedQuantity,
+          name: product.name,
+        }),
       });
 
       setQuantity(1);
@@ -194,8 +216,8 @@ export function ProductDetails({ id }: ProductDetailsProps) {
     } catch {
       toast.add({
         type: "error",
-        title: "Could not add to cart",
-        description: "Something went wrong while updating your cart. Try again.",
+        title: t("details.addToCartErrorTitle"),
+        description: t("details.addToCartErrorDescription"),
       });
     }
   };
@@ -246,7 +268,7 @@ export function ProductDetails({ id }: ProductDetailsProps) {
 
           <div
             className="mt-3 flex items-center gap-0.5"
-            aria-label="Rated 5 out of 5 stars"
+            aria-label={t("common.ratingAriaLabel")}
           >
             {Array.from({ length: 5 }).map((_, index) => (
               <Star
@@ -273,7 +295,7 @@ export function ProductDetails({ id }: ProductDetailsProps) {
                 className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-foreground"
                 style={{ backgroundColor: BRAND_AMBER }}
               >
-                -{discount}% OFF
+                {t("common.discountBadge", { discount })}
               </span>
             ) : null}
           </div>
@@ -287,8 +309,8 @@ export function ProductDetails({ id }: ProductDetailsProps) {
             }
           >
             {outOfStock
-              ? "Out of Stock"
-              : `In Stock · ${product.stock} available`}
+              ? t("common.outOfStock")
+              : t("details.inStockCount", { count: product.stock })}
           </p>
 
           <Separator className="my-5" />
@@ -296,7 +318,7 @@ export function ProductDetails({ id }: ProductDetailsProps) {
           {/* Description */}
           <div>
             <h2 className="text-sm font-semibold text-foreground">
-              Description
+              {t("details.description")}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {product.description}
@@ -306,7 +328,7 @@ export function ProductDetails({ id }: ProductDetailsProps) {
           {/* Store information */}
           <div className="mt-5 rounded-2xl border border-border bg-muted p-4">
             <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Store
+              {t("details.store")}
             </h2>
             {product.store ? (
               <div className="mt-3 flex items-start gap-3">
@@ -325,8 +347,8 @@ export function ProductDetails({ id }: ProductDetailsProps) {
                       }
                     >
                       {product.store.isActive === false
-                        ? "Inactive"
-                        : "Active store"}
+                        ? t("details.inactive")
+                        : t("details.activeStore")}
                     </Badge>
                   </p>
                   {product.store.address ? (
@@ -343,19 +365,21 @@ export function ProductDetails({ id }: ProductDetailsProps) {
               </div>
             ) : (
               <p className="mt-2 text-sm text-muted-foreground">
-                Store information isn&apos;t linked to this product yet.
+                {t("details.noStoreInfo")}
               </p>
             )}
           </div>
 
           {/* Quantity + Add to cart */}
           <div className="mt-6">
-            <p className="text-sm font-medium text-foreground">Quantity</p>
+            <p className="text-sm font-medium text-foreground">
+              {t("details.quantity")}
+            </p>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <div className="flex items-center rounded-xl border border-border bg-card">
                 <button
                   type="button"
-                  aria-label="Decrease quantity"
+                  aria-label={t("details.decreaseQuantity")}
                   disabled={outOfStock || selectedQuantity <= 1}
                   onClick={() =>
                     setQuantity((current) => Math.max(1, current - 1))
@@ -372,7 +396,7 @@ export function ProductDetails({ id }: ProductDetailsProps) {
                 </span>
                 <button
                   type="button"
-                  aria-label="Increase quantity"
+                  aria-label={t("details.increaseQuantity")}
                   disabled={outOfStock || selectedQuantity >= maxQuantity}
                   onClick={() =>
                     setQuantity((current) =>
@@ -391,7 +415,7 @@ export function ProductDetails({ id }: ProductDetailsProps) {
                 className="h-10 flex-1 gap-2 rounded-xl bg-primary px-8 text-primary-foreground hover:bg-primary/90 sm:flex-none"
               >
                 <ShoppingCart aria-hidden="true" className="size-4" />
-                {outOfStock ? "Out of Stock" : "Add to Cart"}
+                {outOfStock ? t("common.outOfStock") : t("details.addToCart")}
               </Button>
             </div>
           </div>

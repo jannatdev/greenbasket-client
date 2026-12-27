@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { ProductCardSkeleton } from "@/components/shop/product-card";
-import { ShopBrowser } from "@/components/shop/shop-browser";
+import { ShopBrowser, ShopPageHeader } from "@/components/shop/shop-browser";
 
 /** Static shell shown while the search params stream in. */
 function ShopFallback() {
@@ -42,15 +42,7 @@ async function ShopLoader({
 export default function ShopPage(props: PageProps<"/shop">) {
   return (
     <section className="mx-auto w-full max-w-[1200px] px-4 py-8">
-      <header className="mb-6 flex flex-col gap-2">
-        <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-          Shop
-        </h1>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          Fresh groceries from local stores — filter by category and browse at
-          your own pace.
-        </p>
-      </header>
+      <ShopPageHeader />
 
       <Suspense fallback={<ShopFallback />}>
         <ShopLoader searchParams={props.searchParams} />

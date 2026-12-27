@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, MapPin, Package, RotateCcw, SearchX, Store } from "lucide-react";
 
 import { CategoryFilter, type CategoryOption } from "@/components/shop/category-filter";
@@ -14,11 +15,27 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { fetchProducts } from "@/lib/api/products";
 import { fetchStore } from "@/lib/api/stores";
 import { categories } from "@/lib/data/categories";
-import { categoryLabel } from "@/lib/product-format";
+import { useCategoryLabel } from "@/lib/i18n/product-labels";
 import type { Product, Store as StoreDoc } from "@/lib/types";
 
 /** Products shown per page — 3 columns × 3 rows. */
 const PAGE_SIZE = 9;
+
+/** Page header for `/shop` — lives here so it can render in the active language. */
+export function ShopPageHeader() {
+  const t = useTranslations("shop");
+
+  return (
+    <header className="mb-6 flex flex-col gap-2">
+      <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
+        {t("page.title")}
+      </h1>
+      <p className="text-sm text-muted-foreground sm:text-base">
+        {t("page.subtitle")}
+      </p>
+    </header>
+  );
+}
 
 interface ShopBrowserProps {
   /** Category slug picked up from `/shop?category=…`, if present. */
@@ -40,6 +57,8 @@ export function ShopBrowser({
   initialStore,
   initialSearch,
 }: ShopBrowserProps) {
+  const t = useTranslations("shop");
+  const categoryLabel = useCategoryLabel();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +88,9 @@ export function ShopBrowser({
         if (!cancelled) {
           setStore(null);
           setStoreError(
-            caught instanceof Error ? caught.message : "Store not found.",
+            caught instanceof Error
+              ? caught.message
+              : t("browser.storeFetchFallback"),
           );
         }
       } finally {
@@ -102,7 +123,7 @@ export function ShopBrowser({
           setError(
             caught instanceof Error
               ? caught.message
-              : "Products could not be loaded.",
+              : t("browser.loadFallback"),
           );
         }
       } finally {
@@ -132,13 +153,13 @@ export function ShopBrowser({
     ];
 
     return [
-      { slug: "all", label: "All" },
+      { slug: "all", label: t("filter.all") },
       ...[...known, ...extra].map((slug) => ({
         slug,
         label: categoryLabel(slug),
       })),
     ];
-  }, [products]);
+  }, [products, categoryLabel, t]);
 
   const filtered = useMemo(
     () =>
@@ -180,9 +201,11 @@ export function ShopBrowser({
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-muted px-6 py-14 text-center">
         <Store aria-hidden="true" className="size-9 text-muted-foreground" />
         <div>
-          <p className="font-semibold text-foreground">Store not found</p>
+          <p className="font-semibold text-foreground">
+            {t("browser.storeNotFound")}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {storeError ?? "This store does not exist or was removed."}
+            {storeError ?? t("browser.storeNotFoundMessage")}
           </p>
         </div>
         <Link
@@ -190,7 +213,7 @@ export function ShopBrowser({
           className={buttonVariants({ className: "mt-2 gap-2" })}
         >
           <RotateCcw aria-hidden="true" className="size-4" />
-          Browse all products
+          {t("common.browseAllProducts")}
         </Link>
       </div>
     );
@@ -213,7 +236,7 @@ export function ShopBrowser({
             {store.image ? (
               <Image
                 src={store.image}
-                alt={`${store.storeName} banner`}
+                alt={t("browser.storeBannerAlt", { name: store.storeName })}
                 fill
                 unoptimized
                 sizes="(max-width: 1200px) 100vw, 1200px"
@@ -246,13 +269,15 @@ export function ShopBrowser({
             <div className="flex shrink-0 items-center gap-2">
               {store.isActive ? (
                 <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600" variant="outline">
-                  Open for orders
+                  {t("browser.openForOrders")}
                 </Badge>
               ) : (
-                <Badge variant="outline">Temporarily closed</Badge>
+                <Badge variant="outline">
+                  {t("browser.temporarilyClosed")}
+                </Badge>
               )}
               <span className="text-xs text-muted-foreground">
-                {loading ? "…" : `${filtered.length} product(s)`}
+                {loading ? "…" : t("browser.productCount", { count: filtered.length })}
               </span>
             </div>
           </div>
@@ -270,9 +295,13 @@ export function ShopBrowser({
           <p className="shrink-0 text-sm text-muted-foreground">
             {filtered.length === 0
               ? initialSearch
-                ? "No matches"
-                : "No products"
-              : `Showing ${rangeStart}–${rangeEnd} of ${filtered.length} products`}
+                ? t("browser.noMatches")
+                : t("browser.noProducts")
+              : t("browser.showing", {
+                  start: rangeStart,
+                  end: rangeEnd,
+                  total: filtered.length,
+                })}
           </p>
         )}
       </div>
@@ -288,7 +317,7 @@ export function ShopBrowser({
           <AlertTriangle aria-hidden="true" className="size-9 text-muted-foreground" />
           <div>
             <p className="font-semibold text-foreground">
-              Products could not be loaded
+              {t("browser.loadErrorTitle")}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">{error}</p>
           </div>
@@ -297,7 +326,7 @@ export function ShopBrowser({
             className="mt-2 gap-2"
           >
             <RotateCcw aria-hidden="true" className="size-4" />
-            Try again
+            {t("common.tryAgain")}
           </Button>
         </div>
       ) : filtered.length === 0 ? (
@@ -311,20 +340,22 @@ export function ShopBrowser({
             <p className="font-semibold text-foreground">
               {category === "all"
                 ? initialSearch
-                  ? `No products match "${initialSearch}"`
+                  ? t("browser.emptySearchTitle", { query: initialSearch })
                   : initialStore
-                    ? "This store has no products yet"
-                    : "No products yet"
-                : `No products in ${categoryLabel(category)}`}
+                    ? t("browser.emptyStoreTitle")
+                    : t("browser.emptyNoneTitle")
+                : t("browser.emptyCategoryTitle", {
+                    category: categoryLabel(category),
+                  })}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               {category === "all"
                 ? initialSearch
-                  ? "Check the spelling or try a different keyword, or browse the full catalogue."
+                  ? t("browser.emptySearchHint")
                   : initialStore
-                    ? "Fresh groceries will appear here as soon as this store adds them."
-                    : "Fresh groceries will appear here as soon as stores add them."
-                : "Try another category to keep browsing."}
+                    ? t("browser.emptyStoreHint")
+                    : t("browser.emptyNoneHint")
+                : t("browser.emptyCategoryHint")}
             </p>
           </div>
           {initialSearch ? (
@@ -333,14 +364,14 @@ export function ShopBrowser({
               className={buttonVariants({ className: "mt-2 gap-2" })}
             >
               <RotateCcw aria-hidden="true" className="size-4" />
-              Browse all products
+              {t("common.browseAllProducts")}
             </Link>
           ) : showReset ? (
             <Button
               onClick={() => handleCategoryChange("all")}
               className="mt-2"
             >
-              Show all products
+              {t("common.showAllProducts")}
             </Button>
           ) : null}
         </div>

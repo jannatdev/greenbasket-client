@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ChevronLeft, ChevronRight, Receipt, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   fetchAdminTransactions,
@@ -26,19 +27,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-/**
- * Payment status filter options. The backend accepts `unpaid` as an
- * alias of the payment schema's `pending` value, so the admin wording
- * (Paid / Unpaid / Failed / Cancelled) maps onto real payment records.
- */
-const STATUS_ITEMS: Record<string, string> = {
-  all: "All Transactions",
-  paid: "Paid",
-  unpaid: "Unpaid",
-  failed: "Failed",
-  cancelled: "Cancelled",
-};
-
 type StatusFilter =
   | "all"
   | "paid"
@@ -52,14 +40,6 @@ const STATUS_BADGE: Record<AdminTransaction["status"], string> = {
   pending: "border-border bg-muted text-muted-foreground",
   failed: "border-destructive/30 bg-destructive/10 text-destructive",
   cancelled: "border-destructive/30 bg-destructive/10 text-destructive",
-};
-
-/** Badge label shown to the admin (`pending` == unpaid record). */
-const STATUS_LABELS: Record<AdminTransaction["status"], string> = {
-  paid: "Paid",
-  pending: "Unpaid",
-  failed: "Failed",
-  cancelled: "Cancelled",
 };
 
 /** Amounts are stored in the payment's own currency (see payments schema). */
@@ -90,11 +70,25 @@ const PAGE_SIZE = 10;
  * pagination applied server-side (never filtered only in the browser).
  */
 export default function AdminTransactionsPage() {
+  const t = useTranslations("admin");
   const [result, setResult] = useState<AdminTransactionList | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   /** Bumped by the retry button to re-run the fetch below. */
   const [refreshKey, setRefreshKey] = useState(0);
+
+  /**
+   * Payment status filter options. The backend accepts `unpaid` as an
+   * alias of the payment schema's `pending` value, so the admin wording
+   * (Paid / Unpaid / Failed / Cancelled) maps onto real payment records.
+   */
+  const statusItems: Record<string, string> = {
+    all: t("transactions.statuses.all"),
+    paid: t("transactions.statuses.paid"),
+    unpaid: t("transactions.statuses.unpaid"),
+    failed: t("transactions.statuses.failed"),
+    cancelled: t("transactions.statuses.cancelled"),
+  };
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -131,7 +125,7 @@ export default function AdminTransactionsPage() {
         setError(
           caught instanceof Error
             ? caught.message
-            : "Transactions could not be loaded.",
+            : t("transactions.errorMessage"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -162,9 +156,10 @@ export default function AdminTransactionsPage() {
 
   const columns: DataTableColumn<AdminTransaction>[] = useMemo(
     () => [
+      /** Badge label shown to the admin (`pending` == unpaid record). */
       {
         key: "transaction",
-        header: "Transaction ID",
+        header: t("transactions.columns.transaction"),
         className: "min-w-52",
         cell: (transaction) => (
           <span

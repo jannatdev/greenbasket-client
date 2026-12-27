@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Minus, Package, Plus, ShoppingCart, Trash2 } from "lucide-react";
 
 import { useCart } from "@/contexts/cart-context";
-import { formatPrice, unitLabel } from "@/lib/product-format";
+import { formatPrice } from "@/lib/product-format";
+import { useUnitLabel } from "@/lib/i18n/product-labels";
 import { buttonVariants, Button } from "@/components/ui/button";
 import {
   Card,
@@ -33,6 +35,8 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
  */
 export default function CartPage() {
   const { items, count, setQuantity, removeItem, clearCart } = useCart();
+  const t = useTranslations("shop");
+  const unitLabel = useUnitLabel();
 
   const subtotal = items.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -44,16 +48,14 @@ export default function CartPage() {
       <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-            Shopping Cart
+            {t("cart.title")}
           </h1>
           <p className="text-sm text-muted-foreground sm:text-base">
-            {count === 0
-              ? "No items yet."
-              : `${count} item${count === 1 ? "" : "s"} in your cart.`}
+            {t("cart.itemCount", { count })}
           </p>
         </div>
         <Link href="/shop" className={buttonVariants({ variant: "outline" })}>
-          Continue shopping
+          {t("common.continueShopping")}
         </Link>
       </header>
 
@@ -65,17 +67,17 @@ export default function CartPage() {
           />
           <div>
             <p className="font-semibold text-foreground">
-              Your cart is empty
+              {t("cart.emptyTitle")}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Add fresh groceries from the shop and they will show up here.
+              {t("cart.emptyDescription")}
             </p>
           </div>
           <Link
             href="/shop"
             className={`${buttonVariants({ className: "mt-2" })}`}
           >
-            Browse products
+            {t("common.browseProducts")}
           </Link>
         </div>
       ) : (
@@ -84,9 +86,9 @@ export default function CartPage() {
           <Card className="lg:col-span-2">
             <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
               <div>
-                <CardTitle>Cart items</CardTitle>
+                <CardTitle>{t("cart.itemsTitle")}</CardTitle>
                 <CardDescription>
-                  Items are reserved only after the order is placed.
+                  {t("cart.itemsDescription")}
                 </CardDescription>
               </div>
               <Button
@@ -97,7 +99,7 @@ export default function CartPage() {
                 className="gap-1.5 text-muted-foreground hover:text-destructive"
               >
                 <Trash2 aria-hidden="true" className="size-3.5" />
-                Clear cart
+                {t("cart.clear")}
               </Button>
             </CardHeader>
 
@@ -135,12 +137,16 @@ export default function CartPage() {
                         </p>
                         <p className="text-sm text-muted-foreground">
                           {formatPrice(item.price)}
-                          {item.unit ? ` per ${unitLabel(item.unit)}` : ""}
+                          {item.unit
+                            ? ` ${t("cart.perUnit", {
+                                unit: unitLabel(item.unit),
+                              })}`
+                            : ""}
                         </p>
                       </div>
                       <button
                         type="button"
-                        aria-label={`Remove ${item.name} from cart`}
+                        aria-label={t("cart.removeItem", { name: item.name })}
                         onClick={() => removeItem(item.productId)}
                         className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                       >
@@ -153,7 +159,9 @@ export default function CartPage() {
                       <div className="flex items-center rounded-lg border border-border bg-card">
                         <button
                           type="button"
-                          aria-label={`Decrease quantity of ${item.name}`}
+                          aria-label={t("cart.decreaseQuantity", {
+                            name: item.name,
+                          })}
                           onClick={() =>
                             setQuantity(item.productId, item.quantity - 1)
                           }
@@ -166,7 +174,9 @@ export default function CartPage() {
                         </span>
                         <button
                           type="button"
-                          aria-label={`Increase quantity of ${item.name}`}
+                          aria-label={t("cart.increaseQuantity", {
+                            name: item.name,
+                          })}
                           onClick={() =>
                             setQuantity(item.productId, item.quantity + 1)
                           }
@@ -189,18 +199,18 @@ export default function CartPage() {
           {/* Summary */}
           <Card className="h-fit">
             <CardHeader>
-              <CardTitle>Order summary</CardTitle>
+              <CardTitle>{t("cart.summaryTitle")}</CardTitle>
               <CardDescription>
-                Estimated totals for this cart.
+                {t("cart.summaryDescription")}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
-              <SummaryRow label="Items" value={String(count)} />
-              <SummaryRow label="Subtotal" value={formatPrice(subtotal)} />
-              <SummaryRow label="Delivery charge" value="—" />
+              <SummaryRow label={t("cart.items")} value={String(count)} />
+              <SummaryRow label={t("cart.subtotal")} value={formatPrice(subtotal)} />
+              <SummaryRow label={t("cart.deliveryCharge")} value="—" />
               <Separator />
               <div className="flex items-center justify-between gap-3">
-                <span className="font-medium">Total payable</span>
+                <span className="font-medium">{t("cart.totalPayable")}</span>
                 <span className="text-lg font-bold tabular-nums">
                   {formatPrice(subtotal)}
                 </span>
@@ -209,7 +219,7 @@ export default function CartPage() {
                 href="/dashboard/customer/checkout"
                 className={`${buttonVariants({ className: "mt-2 w-full" })} bg-primary text-primary-foreground hover:bg-primary/90`}
               >
-                Proceed to checkout
+                {t("cart.checkout")}
               </Link>
               <Link
                 href="/shop"
@@ -218,7 +228,7 @@ export default function CartPage() {
                   className: "w-full",
                 })}`}
               >
-                Continue shopping
+                {t("common.continueShopping")}
               </Link>
             </CardContent>
           </Card>

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Package, ShoppingCart } from "lucide-react";
 
 import { useAuth } from "@/contexts/auth-context";
@@ -11,13 +12,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { loginUrlFor } from "@/lib/auth-redirect";
+import { useCategoryLabel, useUnitLabel } from "@/lib/i18n/product-labels";
 import {
-  categoryLabel,
   discountPercent,
   effectivePrice,
   formatPrice,
   isOutOfStock,
-  unitLabel,
 } from "@/lib/product-format";
 import type { Product } from "@/lib/types";
 import { cn } from "cn";
@@ -38,6 +38,9 @@ export function AiProductCard({ product }: AiProductCardProps) {
   const pathname = usePathname();
   const { user } = useAuth();
   const { addItem } = useCart();
+  const t = useTranslations("ai");
+  const categoryLabel = useCategoryLabel();
+  const unitLabel = useUnitLabel();
 
   const discount = discountPercent(product);
   const outOfStock = isOutOfStock(product);
@@ -52,8 +55,8 @@ export function AiProductCard({ product }: AiProductCardProps) {
     if (!user) {
       toast.add({
         type: "info",
-        title: "Sign in required",
-        description: "Please sign in to add items to your cart.",
+        title: t("signIn.required"),
+        description: t("signIn.toCart"),
       });
       router.push(loginUrlFor(pathname));
       return;
@@ -80,15 +83,14 @@ export function AiProductCard({ product }: AiProductCardProps) {
       // already in the cart, so no duplicate lines are created.
       toast.add({
         type: "success",
-        title: "Added to cart",
-        description: `${product.name} added to your cart.`,
+        title: t("product.addedToCart"),
+        description: t("product.addedToCartDescription", { name: product.name }),
       });
     } catch {
       toast.add({
         type: "error",
-        title: "Could not add to cart",
-        description:
-          "Something went wrong while updating your cart. Try again.",
+        title: t("product.addToCartFailed"),
+        description: t("product.addToCartFailedDescription"),
       });
     }
   };
@@ -146,7 +148,7 @@ export function AiProductCard({ product }: AiProductCardProps) {
                 : "bg-accent text-accent-foreground",
             )}
           >
-            {outOfStock ? "Out of Stock" : "In Stock"}
+            {outOfStock ? t("product.outOfStock") : t("product.inStock")}
           </Badge>
         </div>
       </div>
@@ -159,7 +161,7 @@ export function AiProductCard({ product }: AiProductCardProps) {
           size="sm"
           className="flex-1 rounded-lg"
         >
-          View Product
+          {t("product.viewProduct")}
         </Button>
         <Button
           onClick={handleAddToCart}
@@ -168,7 +170,7 @@ export function AiProductCard({ product }: AiProductCardProps) {
           className="flex-1 gap-1.5 rounded-lg"
         >
           <ShoppingCart aria-hidden="true" className="size-3.5" />
-          {outOfStock ? "Unavailable" : "Add to Cart"}
+          {outOfStock ? t("product.unavailable") : t("product.addToCart")}
         </Button>
       </div>
     </article>

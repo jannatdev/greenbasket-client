@@ -2,18 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Package, ShoppingCart, Store, Trash2 } from "lucide-react";
 
 import { useCart } from "@/contexts/cart-context";
 import { useWishlist } from "@/contexts/wishlist-context";
 import {
   BRAND_AMBER,
-  categoryLabel,
   discountPercent,
   formatPrice,
   isOutOfStock,
-  unitLabel,
 } from "@/lib/product-format";
+import { useCategoryLabel, useUnitLabel } from "@/lib/i18n/product-labels";
 import type { WishlistItemView } from "@/lib/api/wishlist";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,9 @@ interface WishlistCardProps {
 export function WishlistCard({ item }: WishlistCardProps) {
   const { addItem } = useCart();
   const { removeItem, isSaving } = useWishlist();
+  const t = useTranslations("shop");
+  const categoryLabel = useCategoryLabel();
+  const unitLabel = useUnitLabel();
 
   const discount = discountPercent(item);
   const outOfStock = isOutOfStock(item);
@@ -49,8 +52,8 @@ export function WishlistCard({ item }: WishlistCardProps) {
     if (outOfStock) {
       toast.add({
         type: "error",
-        title: "Unavailable",
-        description: `${item.name} is currently out of stock.`,
+        title: t("wishlist.unavailableTitle"),
+        description: t("wishlist.unavailableDescription", { name: item.name }),
       });
       return;
     }
@@ -74,15 +77,14 @@ export function WishlistCard({ item }: WishlistCardProps) {
 
       toast.add({
         type: "success",
-        title: "Added to cart",
-        description: `${item.name} added to your cart.`,
+        title: t("details.addedToCart"),
+        description: t("wishlist.addedToCartDescription", { name: item.name }),
       });
     } catch {
       toast.add({
         type: "error",
-        title: "Could not add to cart",
-        description:
-          "Something went wrong while updating your cart. Try again.",
+        title: t("details.addToCartErrorTitle"),
+        description: t("details.addToCartErrorDescription"),
       });
     }
   };
@@ -92,15 +94,15 @@ export function WishlistCard({ item }: WishlistCardProps) {
     if (failure !== null) {
       toast.add({
         type: "error",
-        title: "Could not remove product",
+        title: t("wishlist.removeErrorTitle"),
         description: failure,
       });
       return;
     }
     toast.add({
       type: "success",
-      title: "Removed from wishlist",
-      description: `${item.name} was removed from your wishlist.`,
+      title: t("wishlist.removedTitle"),
+      description: t("wishlist.removedDescription", { name: item.name }),
     });
   };
 
@@ -114,7 +116,7 @@ export function WishlistCard({ item }: WishlistCardProps) {
               className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold text-foreground"
               style={{ backgroundColor: BRAND_AMBER }}
             >
-              -{discount}% OFF
+              {t("common.discountBadge", { discount })}
             </span>
           ) : null}
         </div>
@@ -126,7 +128,7 @@ export function WishlistCard({ item }: WishlistCardProps) {
       {/* Product image, linking to the details page. */}
       <Link
         href={`/shop/${item.productId}`}
-        aria-label={`View ${item.name}`}
+        aria-label={t("wishlist.viewProductAria", { name: item.name })}
         className="my-4 flex h-36 items-center justify-center sm:h-40"
       >
         {item.image ? (
@@ -200,8 +202,8 @@ export function WishlistCard({ item }: WishlistCardProps) {
           )}
         >
           {outOfStock
-            ? "Out of Stock"
-            : `In Stock · ${item.stock} available`}
+            ? t("common.outOfStock")
+            : t("details.inStockCount", { count: item.stock })}
         </Badge>
       </div>
 
@@ -213,15 +215,15 @@ export function WishlistCard({ item }: WishlistCardProps) {
           className="flex-1 gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
         >
           <ShoppingCart aria-hidden="true" className="size-4" />
-          {outOfStock ? "Out of Stock" : "Add to Cart"}
+          {outOfStock ? t("common.outOfStock") : t("details.addToCart")}
         </Button>
         <Button
           variant="outline"
           size="icon"
           onClick={handleRemove}
           disabled={removing}
-          aria-label={`Remove ${item.name} from wishlist`}
-          title="Remove from wishlist"
+          aria-label={t("wishlist.removeFromAria", { name: item.name })}
+          title={t("wishlist.removeTitle")}
           className="size-10 shrink-0 rounded-xl text-muted-foreground hover:border-destructive/40 hover:text-destructive"
         >
           <Trash2

@@ -1,1 +1,46 @@
-{}
+{
+  "welcome": "Hello! I'm your GreenBasket AI Assistant. Ask me anything about groceries — I can recommend products from our live catalogue, build weekly shopping lists, suggest meal ingredients, find alternatives and explain units and quantities.",
+  "suggestions": {
+    "weeklyList": "Weekly Shopping List",
+    "healthyRecommendations": "Healthy Grocery Recommendations",
+    "budgetFriendly": "Budget-Friendly Shopping",
+    "mealBased": "Meal-Based Suggestions",
+    "alternatives": "Product Alternatives",
+    "unitsAndQuantities": "Units and Quantities"
+  },
+  "errors": {
+    "serverUnreachable": "I can't reach the GreenBasket server right now. Check that the backend is running, then retry.",
+    "generic": "Something went wrong while talking to the assistant. Please retry."
+  },
+  "signIn": {
+    "required": "Sign in required",
+    "toChat": "Please sign in to chat with the AI assistant.",
+    "toCart": "Please sign in to add items to your cart.",
+    "chatButton": "Sign in to chat with the assistant",
+    "button": "Sign in"
+  },
+  "assistant": {
+    "openLabel": "Open the GreenBasket AI assistant",
+    "title": "GreenBasket AI Assistant",
+    "status": "Online · grocery help",
+    "closeLabel": "Close the assistant"
+  },
+  "chat": {
+    "retry": "Retry",
+    "quickQuestions": "Quick questions",
+    "inputPlaceholder": "Ask about groceries…",
+    "inputLabel": "Message the AI assistant",
+    "sendLabel": "Send message"
+  },
+  "product": {
+    "inStock": "In Stock",
+    "outOfStock": "Out of Stock",
+    "viewProduct": "View Product",
+    "addToCart": "Add to Cart",
+    "unavailable": "Unavailable",
+    "addedToCart": "Added to cart",
+    "addedToCartDescription": "{name} added to your cart.",
+    "addToCartFailed": "Could not add to cart",
+    "addToCartFailedDescription": "Something went wrong while updating your cart. Try again."
+  }
+}

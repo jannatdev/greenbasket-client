@@ -2,18 +2,18 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Package, ShoppingCart, Store } from "lucide-react";
 
 import { useAuth } from "@/contexts/auth-context";
 import { useCart } from "@/contexts/cart-context";
 import { loginUrlFor } from "@/lib/auth-redirect";
+import { useCategoryLabel, useUnitLabel } from "@/lib/i18n/product-labels";
 import {
-  categoryLabel,
   discountPercent,
   effectivePrice,
   formatPrice,
   isOutOfStock,
-  unitLabel,
 } from "@/lib/product-format";
 import type { Product } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +42,9 @@ export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
   const router = useRouter();
   const { user, isPending } = useAuth();
   const { addItem } = useCart();
+  const t = useTranslations("home");
+  const categoryLabel = useCategoryLabel();
+  const unitLabel = useUnitLabel();
 
   const discount = discountPercent(product);
   const outOfStock = isOutOfStock(product);
@@ -75,8 +78,10 @@ export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
         // syncs it up and the customer lands on checkout with it ready.
         toast.add({
           type: "info",
-          title: "Sign in required",
-          description: `${product.name} is in your cart — sign in to continue to checkout.`,
+          title: t("productCard.signInRequired.title"),
+          description: t("productCard.signInRequired.description", {
+            name: product.name,
+          }),
         });
         router.push(loginUrlFor(CHECKOUT_PATH));
         return;
@@ -84,8 +89,10 @@ export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
 
       toast.add({
         type: "success",
-        title: "Added to cart",
-        description: `${product.name} added to your cart.`,
+        title: t("productCard.addedToCart.title"),
+        description: t("productCard.addedToCart.description", {
+          name: product.name,
+        }),
       });
 
       // Continue to the payment step right away: the checkout page shows
@@ -95,9 +102,8 @@ export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
     } catch {
       toast.add({
         type: "error",
-        title: "Could not add to cart",
-        description:
-          "Something went wrong while updating your cart. Try again.",
+        title: t("productCard.addToCartError.title"),
+        description: t("productCard.addToCartError.description"),
       });
     }
   };
@@ -109,7 +115,7 @@ export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
       <div className="relative">
         {discount !== null ? (
           <span className="absolute top-0 left-0 z-10 rounded-tl-2xl rounded-br-xl bg-orange-500 px-2.5 py-1 text-[11px] font-bold text-white">
-            {discount}% OFF
+            {t("productCard.discountBadge", { discount })}
           </span>
         ) : null}
         <WishlistButton product={product} className="absolute top-2 right-2 z-10" />
@@ -186,7 +192,7 @@ export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
               : "bg-accent text-accent-foreground",
           )}
         >
-          {outOfStock ? "Out of Stock" : "In Stock"}
+          {outOfStock ? t("common.outOfStock") : t("common.inStock")}
         </Badge>
       </div>
 
@@ -197,7 +203,7 @@ export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
         className="mt-4 w-full gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
       >
         <ShoppingCart aria-hidden="true" className="size-4" />
-        {outOfStock ? "Out of Stock" : "Add to Cart"}
+        {outOfStock ? t("common.outOfStock") : t("productCard.addToCart")}
       </Button>
     </article>
   );

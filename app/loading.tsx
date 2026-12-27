@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { ShoppingBasket } from "lucide-react";
 
 import { Spinner } from "@/components/ui/spinner";
@@ -9,6 +12,8 @@ import { Spinner } from "@/components/ui/spinner";
  * stay deterministic (no randomness or timestamps).
  */
 export default function RootLoading() {
+  const t = useTranslations("errors");
+
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-5 px-4 text-center">
       <span className="flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg">
@@ -20,7 +25,7 @@ export default function RootLoading() {
         </p>
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Spinner className="text-primary" />
-          Loading fresh groceries…
+          {t("loading")}
         </p>
       </div>
     </div>

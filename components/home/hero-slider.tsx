@@ -10,6 +10,7 @@ import {
   type Variants,
 } from "framer-motion";
 import { ShoppingBasket } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { heroSlides } from "@/lib/data/hero-slides";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ const AUTO_SLIDE_INTERVAL = 5000;
  * pagination, animated with Framer Motion.
  */
 export function HeroSlider() {
+  const t = useTranslations("home");
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduceMotion = useReducedMotion() ?? false;
@@ -72,7 +74,7 @@ export function HeroSlider() {
   return (
     <div
       aria-roledescription="carousel"
-      aria-label="GreenBasket promotions"
+      aria-label={t("hero.carouselLabel")}
       className="relative min-h-105 w-full overflow-hidden bg-card sm:min-h-115"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -90,7 +92,7 @@ export function HeroSlider() {
         >
           <Image
             src={slide.image}
-            alt={slide.imageAlt}
+            alt={t(`hero.slides.${slide.id}.imageAlt`)}
             fill
             priority={index === 0}
             sizes="100vw"
@@ -109,13 +111,13 @@ export function HeroSlider() {
                 variants={textVariants}
                 className="text-[26px] leading-[1.15] font-extrabold tracking-tight text-foreground sm:text-3xl md:text-4xl lg:text-[40px]"
               >
-                {slide.title}
+                {t(`hero.slides.${slide.id}.title`)}
               </motion.h2>
               <motion.p
                 variants={textVariants}
                 className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground md:text-base"
               >
-                {slide.description}
+                {t(`hero.slides.${slide.id}.description`)}
               </motion.p>
               <motion.div variants={textVariants} className="mt-6">
                 <Button
@@ -124,7 +126,9 @@ export function HeroSlider() {
                   render={<Link href={slide.ctaHref} />}
                 >
                   <ShoppingBasket aria-hidden="true" className="size-4" />
-                  {slide.ctaLabel}
+                  {slide.id === "grocery-essentials"
+                    ? t("hero.startShopping")
+                    : t("common.shopNow")}
                 </Button>
               </motion.div>
               </div>
@@ -142,7 +146,10 @@ export function HeroSlider() {
               key={item.id}
               type="button"
               onClick={() => goTo(itemIndex)}
-              aria-label={`Go to slide ${itemIndex + 1}: ${item.title}`}
+              aria-label={t("hero.goToSlide", {
+                index: itemIndex + 1,
+                title: t(`hero.slides.${item.id}.title`),
+              })}
               aria-current={active ? "true" : undefined}
               className="flex h-3 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
             >
